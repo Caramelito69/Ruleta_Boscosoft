@@ -1,18 +1,35 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>BoscoSoft | Ruleta de Programación Competitiva</title>
-  <!-- Tailwind CSS -->
+
+  <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Inter, JetBrains Mono & Cinzel/Serif for the B*SCO logo -->
+
+  <!-- Google Fonts: Inter, JetBrains Mono & Libre Baskerville -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Libre+Baskerville:wght@700&display=swap" rel="stylesheet">
-  
+
   <script>
+    // Apply saved theme immediately before render to avoid flash (default: dark)
+    (function () {
+      try {
+        const savedTheme = localStorage.getItem('boscosoft_theme');
+        if (savedTheme === 'light') {
+          document.documentElement.classList.remove('dark');
+        } else {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (e) {
+        document.documentElement.classList.add('dark');
+      }
+    })();
+
     tailwind.config = {
+      darkMode: 'class',
       theme: {
         extend: {
           colors: {
@@ -22,8 +39,7 @@
               navyDark: '#030735',
               yellow: '#FACC15',
               yellowBright: '#FFEB00',
-              bg: '#FAFAFC',
-              border: '#E2E8F0'
+              darkBg: '#070B19'
             }
           },
           fontFamily: {
@@ -33,131 +49,147 @@
           }
         }
       }
-    }
+    };
   </script>
 
   <style>
     body {
-      background-color: #FAFAFC;
-      color: #0F172A;
       font-family: 'Inter', sans-serif;
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Custom subtle scrollbars */
+    /* Custom scrollbars for both light and dark themes */
     ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
     }
     ::-webkit-scrollbar-track {
-      background: #F1F5F9;
+      background: transparent;
     }
-    ::-webkit-scrollbar-thumb {
+    .dark ::-webkit-scrollbar-thumb {
+      background: #1E293B;
+      border-radius: 9999px;
+    }
+    .dark ::-webkit-scrollbar-thumb:hover {
+      background: #334155;
+    }
+    html:not(.dark) ::-webkit-scrollbar-thumb {
       background: #CBD5E1;
       border-radius: 9999px;
     }
-    ::-webkit-scrollbar-thumb:hover {
+    html:not(.dark) ::-webkit-scrollbar-thumb:hover {
       background: #94A3B8;
     }
 
     /* Wheel pointer shadow */
     .wheel-pointer {
-      filter: drop-shadow(0 4px 6px rgba(6, 14, 91, 0.25));
+      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.35));
     }
 
-    /* Smooth card transitions */
+    /* Smooth card reveal animation */
     .fade-enter {
-      animation: fadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      animation: fadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
     @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
+      from { opacity: 0; transform: translateY(8px) scale(0.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
     }
 
-    /* Pulse ring on active spin */
-    @keyframes subtlePulse {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(6, 14, 91, 0.15); }
-      50% { box-shadow: 0 0 0 12px rgba(6, 14, 91, 0); }
+    /* Pulse ring on active spin button */
+    @keyframes subtlePulseDark {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.25); }
+      50% { box-shadow: 0 0 0 10px rgba(250, 204, 21, 0); }
     }
-    .spin-btn-pulse {
-      animation: subtlePulse 2.5s infinite;
+    @keyframes subtlePulseLight {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(6, 14, 91, 0.2); }
+      50% { box-shadow: 0 0 0 10px rgba(6, 14, 91, 0); }
+    }
+    .dark .spin-btn-pulse {
+      animation: subtlePulseDark 2.4s infinite;
+    }
+    html:not(.dark) .spin-btn-pulse {
+      animation: subtlePulseLight 2.4s infinite;
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col selection:bg-bosco-navy selection:text-white">
+<body class="min-h-screen flex flex-col bg-[#FAFAFC] dark:bg-[#070B19] text-slate-900 dark:text-slate-100 transition-colors duration-200 selection:bg-bosco-yellow selection:text-bosco-navy">
 
-  <!-- TOP HEADER WITH EXACT BOSCOSOFT LOGO -->
-  <header class="bg-white/90 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-30">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
-      
-      <!-- Logo Container (Clickable to upload custom Boscosoft.jpg if desired) -->
-      <div class="flex items-center gap-4">
-        <label for="logoUploadInput" title="Haz clic si deseas cargar tu propio archivo Boscosoft.jpg" class="cursor-pointer group relative flex flex-col items-start select-none">
+  <!-- TOP HEADER -->
+  <header class="bg-white/90 dark:bg-slate-950/85 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800/90 sticky top-0 z-30 transition-colors duration-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-3">
+
+      <!-- BoscoSoft Vector Logo (Clickable for custom Boscosoft.jpg upload) -->
+      <div class="flex items-center gap-4 min-w-0">
+        <label for="logoUploadInput" title="Haz clic para cargar tu propio logo (Boscosoft.jpg)" class="cursor-pointer group relative flex flex-col items-start select-none shrink-0">
           <input type="file" id="logoUploadInput" accept="image/*" class="hidden" />
-          
-          <!-- Custom Image Preview (hidden unless user uploads Boscosoft.jpg) -->
           <img id="customLogoImg" src="" alt="BoscoSoft Logo" class="hidden h-14 w-auto object-contain rounded" />
 
-          <!-- Default High-Precision Vector Recreation of BOSCO SOFT Logo -->
           <div id="vectorLogoContainer" class="flex flex-col items-center transition-transform duration-200 group-hover:scale-[1.02]">
             <div class="flex items-center">
               <!-- Dark Navy Rounded Box with B + Lightbulb + SCO -->
-              <div class="bg-[#060E5B] text-white px-3.5 py-1 rounded-[7px] flex items-center justify-center gap-0.5 shadow-sm border border-[#060E5B]">
+              <div class="bg-[#060E5B] text-white px-3.5 py-1 rounded-[7px] flex items-center justify-center gap-0.5 shadow-sm border border-[#152285] dark:border-slate-700/80">
                 <span class="font-serifLogo font-bold text-2xl sm:text-[26px] tracking-wider leading-none">B</span>
-                
-                <!-- Lightbulb with rays and subtle '7' filament inside -->
+
+                <!-- Lightbulb SVG with rays and '7' filament -->
                 <svg class="w-7 h-7 sm:w-8 sm:h-8 mx-0.5 text-white" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <!-- Radiating sketchy rays (matching image) -->
                   <path d="M32 4V11" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/>
                   <path d="M19 8L23 14" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/>
                   <path d="M9 17L16 21" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/>
                   <path d="M6 30L14 30" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/>
                   <path d="M9 42L16 38" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/>
                   <path d="M17 50L22 45" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>
-                  
                   <path d="M45 8L41 14" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/>
                   <path d="M55 17L48 21" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/>
                   <path d="M58 30L50 30" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/>
                   <path d="M55 42L48 38" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/>
                   <path d="M47 50L42 45" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>
-
-                  <!-- Bulb contour -->
                   <path d="M23 30C23 24.4772 27.0294 20 32 20C36.9706 20 41 24.4772 41 30C41 33.8 38.7 36.8 36.8 39.5C35.9 40.8 35.5 42.2 35.5 44H28.5C28.5 42.2 28.1 40.8 27.2 39.5C25.3 36.8 23 33.8 23 30Z" stroke="currentColor" stroke-width="2.6" fill="#060E5B"/>
-                  <!-- Inner '7' filament -->
-                  <path d="M29.5 27.5H34.5L31.5 34.5" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
-                  <!-- Screw base -->
+                  <path d="M29.5 27.5H34.5L31.5 34.5" stroke="#FACC15" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
                   <path d="M28.5 47H35.5M29 50.5H35M30.5 54H33.5" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/>
                 </svg>
 
                 <span class="font-serifLogo font-bold text-2xl sm:text-[26px] tracking-wider leading-none">SCO</span>
               </div>
 
-              <!-- Vertical Yellow "SOFT" on the right -->
+              <!-- Vertical Yellow SOFT -->
               <div class="flex flex-col justify-center items-center ml-1 h-9 select-none">
-                <span class="text-[#FACC15] drop-shadow-[0_1px_1px_rgba(6,14,91,0.35)] font-mono font-bold text-[11px] leading-none tracking-[0.12em] -rotate-90 whitespace-nowrap">
+                <span class="text-[#FACC15] drop-shadow-[0_1px_2px_rgba(6,14,91,0.5)] font-mono font-bold text-[11px] leading-none tracking-[0.12em] -rotate-90 whitespace-nowrap">
                   SOFT
                 </span>
               </div>
             </div>
 
             <!-- Subtitle PROGRAMMING ACADEMY -->
-            <span class="text-[#060E5B] font-mono text-[9.5px] sm:text-[10.5px] tracking-[0.22em] font-semibold mt-1 leading-none">
+            <span class="text-[#060E5B] dark:text-slate-200 font-mono text-[9.5px] sm:text-[10.5px] tracking-[0.22em] font-semibold mt-1 leading-none">
               PROGRAMMING ACADEMY
             </span>
           </div>
         </label>
 
-        <div class="hidden md:block h-8 w-[1px] bg-slate-200 mx-1"></div>
-        <div class="hidden md:flex flex-col">
-          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Didáctica Competitiva</span>
-          <span class="text-sm font-medium text-slate-700">Selector Aleatorio de Retos</span>
+        <div class="hidden lg:block h-8 w-[1px] bg-slate-200 dark:bg-slate-800 mx-1"></div>
+        <div class="hidden lg:flex flex-col">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">Didáctica Competitiva</span>
+          <span class="text-sm font-medium text-slate-700 dark:text-slate-200">Ruleta de Retos en Aula</span>
         </div>
       </div>
 
       <!-- Right Action Controls -->
-      <div class="flex items-center gap-2 sm:gap-3">
+      <div class="flex items-center gap-2 sm:gap-2.5">
+        <!-- Theme Toggle Button (Dark default -> switch to Light) -->
+        <button id="themeToggleBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium text-slate-700 dark:text-slate-200 transition-colors" title="Cambiar entre Tema Oscuro y Tema Claro">
+          <!-- Sun icon (shown in Dark Mode to switch to Light) -->
+          <svg id="sunIcon" class="w-4 h-4 text-bosco-yellow" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+          </svg>
+          <!-- Moon icon (shown in Light Mode to switch to Dark) -->
+          <svg id="moonIcon" class="w-4 h-4 hidden text-bosco-navy" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+          </svg>
+          <span id="themeToggleLabel" class="hidden sm:inline">Tema Claro</span>
+        </button>
+
         <!-- Sound Toggle -->
-        <button id="soundToggleBtn" type="button" class="p-2.5 rounded-lg border border-slate-200 bg-white text-slate-600 hover:text-bosco-navy hover:border-slate-300 transition-colors" title="Activar/Silenciar efectos de sonido">
+        <button id="soundToggleBtn" type="button" class="p-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:text-bosco-navy dark:hover:text-bosco-yellow transition-colors" title="Activar/Silenciar efectos de sonido">
           <svg id="soundOnIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"/>
             <path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/>
@@ -167,52 +199,52 @@
           </svg>
         </button>
 
-        <!-- Add / Edit Problem Modal Button -->
-        <button id="openManageModalBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 transition-colors">
-          <svg class="w-3.5 h-3.5 text-bosco-navy" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <!-- New / Edit Modal Button -->
+        <button id="openManageModalBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium text-slate-700 dark:text-slate-200 transition-colors">
+          <svg class="w-3.5 h-3.5 text-bosco-navy dark:text-bosco-yellow" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
           </svg>
-          <span>Nuevo / Editar</span>
+          <span class="hidden md:inline">Nuevo / Editar</span>
         </button>
 
-        <!-- Projection Fullscreen Mode -->
-        <button id="projectorBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-bosco-navy text-white hover:bg-bosco-navyLight text-xs font-medium transition-colors shadow-sm" title="Modo Proyección para el Aula">
-          <svg class="w-3.5 h-3.5 text-bosco-yellow" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <!-- Projector Mode Button -->
+        <button id="projectorBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-bosco-navy hover:bg-bosco-navyLight dark:bg-bosco-yellow dark:hover:bg-amber-300 text-white dark:text-bosco-navyDark text-xs font-semibold transition-colors shadow-sm" title="Modo Proyección para el Aula">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/>
           </svg>
-          <span class="hidden sm:inline">Proyectar</span>
+          <span id="projectorBtnLabel" class="hidden sm:inline">Proyectar</span>
         </button>
       </div>
     </div>
   </header>
 
-  <!-- LEVEL SELECTOR TABS -->
-  <section class="bg-white border-b border-slate-200/70">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col sm:flex-row items-center justify-between gap-3">
-      
-      <!-- 3 Minimalist Tabs -->
-      <div class="inline-flex p-1 rounded-xl bg-slate-100 border border-slate-200/80 w-full sm:w-auto" role="tablist">
-        <button type="button" data-level="1" class="level-tab flex-1 sm:flex-initial px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-2 bg-bosco-navy text-white shadow-sm">
-          <span class="w-2 h-2 rounded-full bg-bosco-yellow"></span>
-          <span>Nivel I: Fundamentos O(1)</span>
+  <!-- LEVEL SELECTOR BAR -->
+  <section class="bg-white dark:bg-slate-900/70 border-b border-slate-200/80 dark:border-slate-800/80 transition-colors duration-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col md:flex-row items-center justify-between gap-3">
+
+      <!-- 3 Level Tabs -->
+      <div class="inline-flex p-1 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800 w-full md:w-auto" role="tablist">
+        <button type="button" data-level="1" class="level-tab flex-1 md:flex-initial px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-2">
+          <span class="w-2 h-2 rounded-full"></span>
+          <span>Nivel I: Fundamentos y Bucles</span>
         </button>
-        <button type="button" data-level="2" class="level-tab flex-1 sm:flex-initial px-4 py-2 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 transition-all flex items-center justify-center gap-2">
-          <span class="w-2 h-2 rounded-full bg-slate-300"></span>
+        <button type="button" data-level="2" class="level-tab flex-1 md:flex-initial px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all flex items-center justify-center gap-2">
+          <span class="w-2 h-2 rounded-full"></span>
           <span>Nivel II: Vectores y Cadenas</span>
         </button>
-        <button type="button" data-level="3" class="level-tab flex-1 sm:flex-initial px-4 py-2 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 transition-all flex items-center justify-center gap-2">
-          <span class="w-2 h-2 rounded-full bg-slate-300"></span>
+        <button type="button" data-level="3" class="level-tab flex-1 md:flex-initial px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all flex items-center justify-center gap-2">
+          <span class="w-2 h-2 rounded-full"></span>
           <span>Nivel III: Algoritmos Clásicos</span>
         </button>
       </div>
 
-      <!-- Level Subtitle & Filter Controls -->
-      <div class="flex items-center gap-4 text-xs text-slate-500">
+      <!-- Pool Controls -->
+      <div class="flex items-center gap-4 text-xs text-slate-500 dark:text-slate-400">
         <label class="inline-flex items-center gap-2 cursor-pointer select-none">
-          <input type="checkbox" id="noRepeatCheckbox" class="rounded border-slate-300 text-bosco-navy focus:ring-bosco-navy" checked />
+          <input type="checkbox" id="noRepeatCheckbox" class="rounded border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-bosco-navy dark:text-bosco-yellow focus:ring-bosco-yellow" checked />
           <span>Descartar ya sorteados</span>
         </label>
-        <button id="resetPoolBtn" type="button" class="text-bosco-navy hover:underline font-medium inline-flex items-center gap-1">
+        <button id="resetPoolBtn" type="button" class="text-bosco-navy dark:text-bosco-yellow hover:underline font-medium inline-flex items-center gap-1">
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
           </svg>
@@ -226,188 +258,210 @@
   <!-- MAIN WORKSPACE -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-      
-      <!-- LEFT COLUMN: MINIMALIST ROULETTE + LEVEL PROBLEM LIST (5 cols) -->
-      <div id="rouletteColumn" class="lg:col-span-5 flex flex-col items-center bg-white rounded-2xl border border-slate-200/90 p-6 shadow-[0_2px_12px_rgba(15,23,42,0.03)]">
-        
+
+      <!-- LEFT COLUMN: ROULETTE + COLLAPSIBLE TEACHER PANEL (5 cols) -->
+      <div id="rouletteColumn" class="lg:col-span-5 flex flex-col items-center bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 p-6 shadow-sm dark:shadow-none transition-colors duration-200">
+
         <!-- Level Header Badge -->
-        <div class="w-full flex items-center justify-between mb-4">
-          <div>
-            <span id="levelBadgeText" class="text-[11px] font-mono uppercase tracking-widest font-semibold text-bosco-navy bg-slate-100 px-2.5 py-1 rounded-md">
-              NIVEL I • ARITMÉTICA O(1)
-            </span>
-          </div>
-          <span id="poolCounterText" class="text-xs font-mono text-slate-400">4 / 4 disponibles</span>
+        <div class="w-full flex items-center justify-between mb-4 gap-2">
+          <span id="levelBadgeText" class="text-[11px] font-mono uppercase tracking-widest font-semibold text-bosco-navy dark:text-bosco-yellow bg-slate-100 dark:bg-slate-800/90 px-2.5 py-1 rounded-md border border-slate-200/60 dark:border-slate-700/70">
+            NIVEL I • FUNDAMENTOS Y BUCLES
+          </span>
+          <span id="poolCounterText" class="text-xs font-mono text-slate-500 dark:text-slate-400">5 / 5 disponibles</span>
         </div>
 
         <!-- Roulette Canvas Wrapper -->
         <div class="relative w-72 h-72 sm:w-80 sm:h-80 my-2 flex items-center justify-center">
-          <!-- Top Minimalist Pointer -->
-          <div class="absolute -top-3 z-20 wheel-pointer">
-            <svg width="28" height="32" viewBox="0 0 28 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M14 30L2 6C1.1 4.2 2.4 2 4.4 2H23.6C25.6 2 26.9 4.2 26 6L14 30Z" fill="#060E5B" stroke="#FFFFFF" stroke-width="2.5"/>
-              <circle cx="14" cy="9" r="3" fill="#FACC15"/>
+          <!-- Top Pointer -->
+          <div class="absolute -top-3.5 z-20 wheel-pointer">
+            <svg width="30" height="34" viewBox="0 0 28 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M14 30L2 6C1.1 4.2 2.4 2 4.4 2H23.6C25.6 2 26.9 4.2 26 6L14 30Z" fill="#FACC15" stroke="#060E5B" stroke-width="2.5"/>
+              <circle cx="14" cy="9" r="3" fill="#060E5B"/>
             </svg>
           </div>
 
-          <!-- HTML5 Canvas for crisp minimalist sectors -->
-          <canvas id="wheelCanvas" width="640" height="640" class="w-full h-full rounded-full"></canvas>
+          <!-- HTML5 Canvas -->
+          <canvas id="wheelCanvas" width="680" height="680" class="w-full h-full rounded-full"></canvas>
 
-          <!-- Center Hub Button -->
-          <button id="centerSpinTrigger" type="button" class="absolute w-16 h-16 rounded-full bg-white border-4 border-bosco-navy shadow-md flex flex-col items-center justify-center hover:scale-105 active:scale-95 transition-transform cursor-pointer group" title="Girar ruleta (Espacio)">
-            <span class="w-3 h-3 rounded-full bg-bosco-yellow group-hover:scale-125 transition-transform"></span>
+          <!-- Center Hub Spin Trigger -->
+          <button id="centerSpinTrigger" type="button" class="absolute w-16 h-16 rounded-full bg-white dark:bg-slate-950 border-4 border-bosco-navy dark:border-bosco-yellow shadow-lg flex items-center justify-center hover:scale-105 active:scale-95 transition-transform cursor-pointer group" title="Girar ruleta (Espacio)">
+            <span class="w-3.5 h-3.5 rounded-full bg-bosco-yellow dark:bg-bosco-yellow group-hover:scale-125 transition-transform"></span>
           </button>
         </div>
 
         <!-- Primary Spin Button -->
         <div class="w-full mt-5">
-          <button id="spinButton" type="button" class="w-full py-3.5 px-6 rounded-xl bg-bosco-navy hover:bg-bosco-navyLight active:bg-bosco-navyDark text-white font-semibold text-sm tracking-wide shadow-sm transition-all flex items-center justify-center gap-2.5 spin-btn-pulse">
-            <svg class="w-4 h-4 text-bosco-yellow" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <button id="spinButton" type="button" class="w-full py-3.5 px-6 rounded-xl bg-bosco-navy hover:bg-bosco-navyLight dark:bg-bosco-yellow dark:hover:bg-amber-300 text-white dark:text-bosco-navyDark font-bold text-sm tracking-wide shadow-sm transition-all flex items-center justify-center gap-2.5 spin-btn-pulse">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/>
               <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
             </svg>
             <span id="spinBtnLabel">Sortear Ejercicio</span>
-            <kbd class="hidden sm:inline-block ml-1 px-1.5 py-0.5 text-[10px] font-mono bg-white/15 text-slate-200 rounded">Espacio</kbd>
+            <kbd class="hidden sm:inline-block ml-1 px-1.5 py-0.5 text-[10px] font-mono bg-white/15 dark:bg-bosco-navy/15 rounded">Espacio</kbd>
           </button>
         </div>
 
-        <!-- Direct Problem List of Current Level -->
-        <div class="w-full mt-6 pt-5 border-t border-slate-100">
-          <div class="flex items-center justify-between mb-2.5">
-            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Ejercicios del Nivel</span>
-            <span class="text-[11px] text-slate-400">Clic para ver o activar/desactivar</span>
-          </div>
-          <div id="problemListContainer" class="space-y-1.5">
+        <!-- Discreet Collapsible Teacher Panel (Hidden by default so ONLY the winning problem is shown) -->
+        <div class="w-full mt-5 pt-4 border-t border-slate-100 dark:border-slate-800">
+          <button id="toggleTeacherPanelBtn" type="button" class="w-full flex items-center justify-between text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-bosco-navy dark:hover:text-bosco-yellow transition-colors py-1">
+            <span class="inline-flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/>
+              </svg>
+              <span>Panel docente: ver/activar ejercicios del nivel</span>
+            </span>
+            <svg id="teacherPanelChevron" class="w-4 h-4 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+            </svg>
+          </button>
+
+          <div id="teacherPanelContent" class="hidden mt-3 space-y-1.5">
             <!-- Populated via JS -->
           </div>
         </div>
 
       </div>
 
-      <!-- RIGHT COLUMN: ONLINE JUDGE PROBLEM STATEMENT VIEWER (7 cols) -->
-      <div id="statementColumn" class="lg:col-span-7 flex flex-col gap-6">
-        
-        <!-- Problem Statement Card -->
-        <div class="bg-white rounded-2xl border border-slate-200/90 shadow-[0_2px_12px_rgba(15,23,42,0.03)] overflow-hidden">
-          
-          <!-- Top Bar of Judge Card -->
-          <div class="px-6 py-4 bg-slate-50/70 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
+      <!-- RIGHT COLUMN: ONLINE JUDGE STATEMENT VIEWER (7 cols) -->
+      <div id="statementColumn" class="lg:col-span-7 flex flex-col gap-5">
+
+        <!-- STATE 1: WAITING STATE (Default on load & level switch) -->
+        <div id="waitingStateCard" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 p-8 sm:p-12 text-center flex flex-col items-center justify-center min-h-[420px] shadow-sm dark:shadow-none fade-enter">
+          <div class="w-16 h-16 rounded-2xl bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 flex items-center justify-center mb-5">
+            <svg class="w-8 h-8 text-bosco-navy dark:text-bosco-yellow" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+          </div>
+          <span class="text-xs font-mono uppercase tracking-widest text-bosco-navy dark:text-bosco-yellow font-semibold mb-2">
+            Listo para el sorteo
+          </span>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white mb-2">
+            Gira la ruleta para sortear un ejercicio
+          </h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400 max-w-md mb-6 leading-relaxed">
+            Al detenerse la ruleta, aparecerá aquí única y exclusivamente el enunciado del reto seleccionado con sus casos de prueba.
+          </p>
+          <button id="waitingSpinBtn" type="button" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-bosco-navy hover:bg-bosco-navyLight dark:bg-bosco-yellow dark:hover:bg-amber-300 text-white dark:text-bosco-navyDark font-semibold text-sm transition-colors">
+            <span>Girar Ruleta Ahora</span>
+            <kbd class="px-1.5 py-0.5 text-[10px] font-mono bg-white/15 dark:bg-bosco-navy/15 rounded">Espacio</kbd>
+          </button>
+        </div>
+
+        <!-- STATE 2: SPINNING SUSPENSE STATE -->
+        <div id="spinningStateCard" class="hidden bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 p-8 sm:p-12 text-center flex flex-col items-center justify-center min-h-[420px] shadow-sm dark:shadow-none">
+          <div class="w-14 h-14 rounded-full border-4 border-slate-200 dark:border-slate-800 border-t-bosco-navy dark:border-t-bosco-yellow animate-spin mb-5"></div>
+          <span class="text-xs font-mono uppercase tracking-widest text-bosco-navy dark:text-bosco-yellow font-semibold mb-1.5">
+            Ruleta en movimiento
+          </span>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">
+            Sorteando reto...
+          </h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400 mt-2">
+            Preparando el enunciado ganador en formato Online Judge.
+          </p>
+        </div>
+
+        <!-- STATE 3: WINNING PROBLEM STATEMENT CARD -->
+        <div id="problemStatementCard" class="hidden bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-sm dark:shadow-none overflow-hidden">
+
+          <!-- Judge Card Top Bar -->
+          <div class="px-6 py-4 bg-slate-50/80 dark:bg-slate-950/60 border-b border-slate-200/80 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-2.5">
-              <span id="cardCodeBadge" class="px-2.5 py-1 rounded-md text-xs font-mono font-bold bg-bosco-navy text-bosco-yellow">
+              <span id="cardCodeBadge" class="px-2.5 py-1 rounded-md text-xs font-mono font-bold bg-bosco-navy text-bosco-yellow dark:bg-bosco-yellow dark:text-bosco-navyDark">
                 N1-A
               </span>
-              <span id="cardTopicBadge" class="text-xs font-medium text-slate-600 bg-white border border-slate-200 px-2.5 py-1 rounded-md">
-                Aritmética O(1)
+              <span id="cardTopicBadge" class="text-xs font-medium text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-2.5 py-1 rounded-md">
+                Tema
               </span>
             </div>
 
             <div class="flex items-center gap-2">
-              <button id="editCurrentProblemBtn" type="button" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium text-slate-600 transition-colors inline-flex items-center gap-1" title="Editar este enunciado">
+              <button id="editCurrentProblemBtn" type="button" class="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium text-slate-600 dark:text-slate-300 transition-colors inline-flex items-center gap-1" title="Editar este enunciado">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
                 </svg>
                 <span>Editar</span>
               </button>
 
-              <button id="copyStatementBtn" type="button" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 transition-colors inline-flex items-center gap-1.5">
-                <svg class="w-3.5 h-3.5 text-bosco-navy" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <button id="copyStatementBtn" type="button" class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium text-slate-700 dark:text-slate-200 transition-colors inline-flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5 text-bosco-navy dark:text-bosco-yellow" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
                 </svg>
-                <span id="copyStatementText">Copiar Enunciado</span>
+                <span>Copiar Enunciado</span>
               </button>
             </div>
           </div>
 
           <!-- Main Statement Content -->
           <div id="problemContentArea" class="p-6 sm:p-8 space-y-6 fade-enter">
-            
+
             <!-- Title & Limits -->
             <div>
-              <h1 id="probTitle" class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
-                El Reparto de los Caramelos
-              </h1>
-              <div class="mt-2 flex flex-wrap items-center gap-4 text-xs font-mono text-slate-500">
-                <span>Límite de tiempo: <strong class="text-slate-700">1.0 s</strong></span>
-                <span>•</span>
-                <span>Límite de memoria: <strong class="text-slate-700">256 MB</strong></span>
-                <span>•</span>
-                <span>Estándar I/O: <strong class="text-slate-700">cin / cout</strong></span>
+              <h1 id="probTitle" class="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white tracking-tight"></h1>
+              <div class="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-mono text-slate-500 dark:text-slate-400">
+                <span>Límite de tiempo: <strong class="text-slate-800 dark:text-slate-200">1.0 s</strong></span>
+                <span class="text-slate-300 dark:text-slate-700">•</span>
+                <span>Límite de memoria: <strong class="text-slate-800 dark:text-slate-200">256 MB</strong></span>
+                <span class="text-slate-300 dark:text-slate-700">•</span>
+                <span>Estándar I/O: <strong class="text-slate-800 dark:text-slate-200">cin / cout</strong></span>
               </div>
             </div>
 
             <!-- Description -->
             <div class="space-y-2">
-              <h2 class="text-xs font-mono uppercase tracking-wider font-semibold text-bosco-navy">Descripción</h2>
-              <p id="probDescription" class="text-slate-700 leading-relaxed text-sm sm:text-base whitespace-pre-line">
-                Tienes N caramelos y quieres repartirlos entre K amigos de forma que todos reciban exactamente la misma cantidad entera de caramelos, sin partir ninguno. Además, quieres quedarte con los caramelos que sobren. Calcula cuántos caramelos recibe cada amigo y cuántos te quedas tú.
-              </p>
+              <h2 class="text-xs font-mono uppercase tracking-wider font-semibold text-bosco-navy dark:text-bosco-yellow">Descripción</h2>
+              <p id="probDescription" class="text-slate-700 dark:text-slate-300 leading-relaxed text-sm sm:text-base whitespace-pre-line"></p>
             </div>
 
-            <!-- Input & Output Specification -->
+            <!-- Input & Output Spec -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
-              <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/70">
-                <h3 class="text-xs font-mono uppercase tracking-wider font-semibold text-bosco-navy mb-1.5">Formato de Entrada</h3>
-                <p id="probInput" class="text-xs sm:text-sm text-slate-600 leading-relaxed whitespace-pre-line">
-                  Dos enteros N y K (1 ≤ N ≤ 10^12, 1 ≤ K ≤ 10^9).
-                </p>
+              <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/70 dark:border-slate-800">
+                <h3 class="text-xs font-mono uppercase tracking-wider font-semibold text-bosco-navy dark:text-bosco-yellow mb-1.5">Formato de Entrada</h3>
+                <p id="probInput" class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed whitespace-pre-line"></p>
               </div>
-              <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/70">
-                <h3 class="text-xs font-mono uppercase tracking-wider font-semibold text-bosco-navy mb-1.5">Formato de Salida</h3>
-                <p id="probOutput" class="text-xs sm:text-sm text-slate-600 leading-relaxed whitespace-pre-line">
-                  Dos enteros separados por un espacio: caramelos por amigo y caramelos sobrantes.
-                </p>
+              <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/70 dark:border-slate-800">
+                <h3 class="text-xs font-mono uppercase tracking-wider font-semibold text-bosco-navy dark:text-bosco-yellow mb-1.5">Formato de Salida</h3>
+                <p id="probOutput" class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed whitespace-pre-line"></p>
               </div>
             </div>
 
-            <!-- Sample Test Cases (Judge Style) -->
-            <div class="pt-1">
-              <h3 class="text-xs font-mono uppercase tracking-wider font-semibold text-bosco-navy mb-2.5">Ejemplo de Prueba</h3>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <!-- Sample Input -->
-                <div class="rounded-xl border border-slate-200 overflow-hidden bg-slate-900 text-slate-100">
-                  <div class="px-3.5 py-2 bg-slate-800/90 border-b border-slate-700 flex items-center justify-between">
-                    <span class="text-[11px] font-mono text-slate-300">entrada.in</span>
-                    <button id="copyInputBtn" type="button" class="text-[11px] font-mono text-bosco-yellow hover:underline">Copiar</button>
-                  </div>
-                  <pre id="probSampleIn" class="p-4 font-mono text-xs sm:text-sm leading-relaxed overflow-x-auto">17 5</pre>
-                </div>
-
-                <!-- Sample Output -->
-                <div class="rounded-xl border border-slate-200 overflow-hidden bg-slate-900 text-slate-100">
-                  <div class="px-3.5 py-2 bg-slate-800/90 border-b border-slate-700 flex items-center justify-between">
-                    <span class="text-[11px] font-mono text-slate-300">salida.out</span>
-                    <button id="copyOutputBtn" type="button" class="text-[11px] font-mono text-bosco-yellow hover:underline">Copiar</button>
-                  </div>
-                  <pre id="probSampleOut" class="p-4 font-mono text-xs sm:text-sm leading-relaxed overflow-x-auto">3 2</pre>
-                </div>
+            <!-- Multiple Sample Test Cases (3+ per problem) -->
+            <div class="pt-1 space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="text-xs font-mono uppercase tracking-wider font-semibold text-bosco-navy dark:text-bosco-yellow">Ejemplos de Prueba</h3>
+                <span id="sampleCountBadge" class="text-[11px] font-mono text-slate-400 dark:text-slate-500">3 casos</span>
+              </div>
+              <div id="samplesContainer" class="space-y-3.5">
+                <!-- Populated dynamically via JS -->
               </div>
             </div>
 
             <!-- Teacher Pedagogical Note (Collapsible) -->
-            <div class="pt-2 border-t border-slate-100 flex items-center justify-between">
-              <button id="toggleHintBtn" type="button" class="text-xs font-medium text-slate-500 hover:text-bosco-navy inline-flex items-center gap-1.5 transition-colors">
+            <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+              <button id="toggleHintBtn" type="button" class="text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-bosco-navy dark:hover:text-bosco-yellow inline-flex items-center gap-1.5 transition-colors">
                 <svg class="w-4 h-4 text-bosco-yellow" fill="currentColor" viewBox="0 0 20 20">
                   <path d="M11 3a1 1 0 10-2 0v1a1 1 0 102 0V3zM15.657 5.757a1 1 0 00-1.414-1.414l-.707.707a1 1 0 001.414 1.414l.707-.707zM18 10a1 1 0 01-1 1h-1a1 1 0 110-2h1a1 1 0 011 1zM5.05 6.464A1 1 0 106.464 5.05l-.707-.707a1 1 0 00-1.414 1.414l.707.707zM5 10a1 1 0 01-1 1H3a1 1 0 110-2h1a1 1 0 011 1zM8 16v-1h4v1a2 2 0 11-4 0zM12 14c.015-.34.208-.646.477-.859a4 4 0 10-4.954 0c.27.213.462.519.476.859h4.002z"/>
                 </svg>
                 <span id="toggleHintLabel">Mostrar nota didáctica para el docente</span>
               </button>
             </div>
-            <div id="teacherHintBox" class="hidden p-4 rounded-xl bg-amber-50/70 border border-amber-200/80 text-xs sm:text-sm text-slate-700">
-              <strong class="text-bosco-navy font-semibold">Enfoque esperado:</strong>
-              <span id="probHintText">Usar división entera (N / K) y módulo (N % K) en O(1) con tipos de 64 bits (long long en C++) por el límite 10^12.</span>
+            <div id="teacherHintBox" class="hidden p-4 rounded-xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-800/50 text-xs sm:text-sm text-slate-700 dark:text-amber-100/90">
+              <strong class="text-bosco-navy dark:text-bosco-yellow font-semibold">Enfoque esperado:</strong>
+              <span id="probHintText"></span>
             </div>
 
           </div>
         </div>
 
-        <!-- Session Draw History Bar -->
-        <div class="bg-white rounded-2xl border border-slate-200/90 px-5 py-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-          <div class="flex items-center gap-2">
-            <span class="w-2 h-2 rounded-full bg-bosco-navy"></span>
-            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Historial de Sorteos</span>
+        <!-- Compact Session Draw History Bar -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 px-5 py-3.5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5">
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="w-2 h-2 rounded-full bg-bosco-navy dark:bg-bosco-yellow"></span>
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">Historial</span>
           </div>
-          <div id="historyBadgesContainer" class="flex flex-wrap items-center gap-1.5 text-xs text-slate-400">
-            <span>Aún no se ha sorteado ningún ejercicio en esta sesión.</span>
+          <div id="historyBadgesContainer" class="flex flex-wrap items-center gap-1.5 text-xs text-slate-400 dark:text-slate-500">
+            <span>Sin sorteos en esta sesión.</span>
           </div>
         </div>
 
@@ -415,12 +469,12 @@
     </div>
   </main>
 
-  <!-- MODAL FOR ADDING OR EDITING EXERCISES -->
-  <div id="problemModal" class="fixed inset-0 z-50 hidden bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl border border-slate-200 max-w-lg w-full p-6 shadow-xl space-y-4 max-h-[90vh] overflow-y-auto">
-      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-        <h3 id="modalTitle" class="text-base font-bold text-bosco-navy">Personalizar / Agregar Ejercicio</h3>
-        <button id="closeModalBtn" type="button" class="text-slate-400 hover:text-slate-600 p-1">
+  <!-- MODAL FOR ADDING / EDITING EXERCISES -->
+  <div id="problemModal" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 max-w-2xl w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+        <h3 id="modalTitle" class="text-base font-bold text-bosco-navy dark:text-bosco-yellow">Agregar Nuevo Ejercicio</h3>
+        <button id="closeModalBtn" type="button" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
           </svg>
@@ -429,68 +483,70 @@
 
       <form id="problemForm" class="space-y-3.5 text-xs sm:text-sm">
         <input type="hidden" id="formProblemId" value="" />
-        
+
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Nivel</label>
-            <select id="formLevel" class="w-full rounded-lg border border-slate-200 px-3 py-2 focus:outline-none focus:border-bosco-navy">
-              <option value="1">Nivel I: Fundamentos O(1)</option>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Nivel</label>
+            <select id="formLevel" class="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-800 dark:text-slate-100 px-3 py-2 focus:outline-none focus:border-bosco-navy dark:focus:border-bosco-yellow">
+              <option value="1">Nivel I: Fundamentos y Bucles</option>
               <option value="2">Nivel II: Vectores y Cadenas</option>
               <option value="3">Nivel III: Algoritmos Clásicos</option>
             </select>
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Tema Corto</label>
-            <input id="formTopic" type="text" required placeholder="Ej. Búsqueda Binaria" class="w-full rounded-lg border border-slate-200 px-3 py-2 focus:outline-none focus:border-bosco-navy" />
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Tema Corto</label>
+            <input id="formTopic" type="text" required placeholder="Ej. Búsqueda Binaria" class="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-800 dark:text-slate-100 px-3 py-2 focus:outline-none focus:border-bosco-navy dark:focus:border-bosco-yellow" />
           </div>
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Título del Ejercicio</label>
-          <input id="formTitle" type="text" required placeholder="Ej. El Reparto de los Caramelos" class="w-full rounded-lg border border-slate-200 px-3 py-2 focus:outline-none focus:border-bosco-navy" />
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Título del Ejercicio</label>
+          <input id="formTitle" type="text" required placeholder="Ej. Suma de Dígitos" class="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-800 dark:text-slate-100 px-3 py-2 focus:outline-none focus:border-bosco-navy dark:focus:border-bosco-yellow" />
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Enunciado</label>
-          <textarea id="formDescription" rows="3" required class="w-full rounded-lg border border-slate-200 px-3 py-2 focus:outline-none focus:border-bosco-navy"></textarea>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Enunciado</label>
+          <textarea id="formDescription" rows="3" required class="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-800 dark:text-slate-100 px-3 py-2 focus:outline-none focus:border-bosco-navy dark:focus:border-bosco-yellow"></textarea>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Formato de Entrada</label>
-            <textarea id="formInput" rows="2" required class="w-full rounded-lg border border-slate-200 px-3 py-2 focus:outline-none focus:border-bosco-navy"></textarea>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Formato de Entrada</label>
+            <textarea id="formInput" rows="2" required class="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-800 dark:text-slate-100 px-3 py-2 focus:outline-none focus:border-bosco-navy dark:focus:border-bosco-yellow"></textarea>
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Formato de Salida</label>
-            <textarea id="formOutput" rows="2" required class="w-full rounded-lg border border-slate-200 px-3 py-2 focus:outline-none focus:border-bosco-navy"></textarea>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Formato de Salida</label>
+            <textarea id="formOutput" rows="2" required class="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-800 dark:text-slate-100 px-3 py-2 focus:outline-none focus:border-bosco-navy dark:focus:border-bosco-yellow"></textarea>
           </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Ejemplo Entrada</label>
-            <textarea id="formSampleIn" rows="2" required class="w-full font-mono text-xs rounded-lg border border-slate-200 px-3 py-2 focus:outline-none focus:border-bosco-navy"></textarea>
+        <!-- Dynamic Test Cases Section -->
+        <div class="space-y-2.5 pt-1">
+          <div class="flex items-center justify-between">
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300">Casos de Prueba (Entrada / Salida)</label>
+            <button id="addSampleRowBtn" type="button" class="text-xs font-semibold text-bosco-navy dark:text-bosco-yellow hover:underline inline-flex items-center gap-1">
+              <span>+ Agregar caso</span>
+            </button>
           </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Ejemplo Salida</label>
-            <textarea id="formSampleOut" rows="2" required class="w-full font-mono text-xs rounded-lg border border-slate-200 px-3 py-2 focus:outline-none focus:border-bosco-navy"></textarea>
+          <div id="modalSamplesList" class="space-y-2.5">
+            <!-- Populated dynamically -->
           </div>
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Nota Didáctica / Pista para el Profesor</label>
-          <input id="formHint" type="text" placeholder="Ej. Usar long long y fórmula de Gauss" class="w-full rounded-lg border border-slate-200 px-3 py-2 focus:outline-none focus:border-bosco-navy" />
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Nota Didáctica / Pista para el Docente</label>
+          <input id="formHint" type="text" placeholder="Ej. Usar long long y fórmula de Gauss" class="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-800 dark:text-slate-100 px-3 py-2 focus:outline-none focus:border-bosco-navy dark:focus:border-bosco-yellow" />
         </div>
 
-        <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
-          <button id="restoreDefaultsBtn" type="button" class="text-xs text-rose-600 hover:underline">
-            Restaurar los 12 ejercicios originales
+        <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+          <button id="restoreDefaultsBtn" type="button" class="text-xs text-rose-600 dark:text-rose-400 hover:underline font-medium">
+            Restaurar los 15 ejercicios originales
           </button>
           <div class="flex items-center gap-2">
-            <button id="cancelModalBtn" type="button" class="px-4 py-2 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-medium">
+            <button id="cancelModalBtn" type="button" class="px-4 py-2 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium">
               Cancelar
             </button>
-            <button type="submit" class="px-4 py-2 rounded-lg bg-bosco-navy text-white hover:bg-bosco-navyLight text-xs font-semibold">
+            <button type="submit" class="px-4 py-2 rounded-lg bg-bosco-navy hover:bg-bosco-navyLight dark:bg-bosco-yellow dark:hover:bg-amber-300 text-white dark:text-bosco-navyDark text-xs font-bold">
               Guardar Ejercicio
             </button>
           </div>
@@ -500,17 +556,19 @@
   </div>
 
   <!-- TOAST NOTIFICATION -->
-  <div id="toastNotification" class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-200 bg-bosco-navy text-white px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2 text-xs font-medium">
+  <div id="toastNotification" class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-200 bg-bosco-navy dark:bg-slate-800 text-white border border-slate-700/60 px-4 py-2.5 rounded-xl shadow-xl flex items-center gap-2 text-xs font-medium">
     <span class="w-2 h-2 rounded-full bg-bosco-yellow"></span>
-    <span id="toastMessage">Copiado al portapapeles</span>
+    <span id="toastMessage">Listo</span>
   </div>
 
   <script>
     /**************************************************************
-     * 1. INITIAL DATABASE OF 12 EXERCISES (4 PER LEVEL)
+     * 1. INITIAL DATABASE OF 15 EXERCISES (5 PER LEVEL, 3 SAMPLES EACH)
      **************************************************************/
+    const STORAGE_KEY = 'boscosoft_cp_problems_v2';
+
     const DEFAULT_PROBLEMS = [
-      // NIVEL I
+      // ===================== NIVEL I =====================
       {
         id: 'n1-1',
         level: 1,
@@ -520,8 +578,11 @@
         description: 'Tienes N caramelos y quieres repartirlos entre K amigos de forma que todos reciban exactamente la misma cantidad entera de caramelos, sin partir ninguno. Además, quieres quedarte con los caramelos que sobren.\n\nCalcula cuántos caramelos recibe cada amigo y cuántos te quedas tú.',
         input: 'Dos enteros N y K (1 ≤ N ≤ 10^12, 1 ≤ K ≤ 10^9).',
         output: 'Dos enteros separados por un espacio: caramelos por amigo y caramelos sobrantes.',
-        sampleIn: '17 5',
-        sampleOut: '3 2',
+        samples: [
+          { in: '17 5', out: '3 2' },
+          { in: '20 4', out: '5 0' },
+          { in: '7 10', out: '0 7' }
+        ],
         hint: 'Operaciones directas N / K y N % K en O(1). Importante usar tipos de 64 bits (long long) porque N alcanza 10^12.',
         active: true
       },
@@ -534,8 +595,11 @@
         description: 'Para construir una pirámide de bloques de altura N, necesitas 1 bloque en la fila superior, 2 en la segunda, 3 en la tercera, y así sucesivamente hasta N en la base.\n\nComo N puede ser gigante, un bucle de suma tardaría demasiado (TLE). Calcula el total de bloques necesarios de forma instantánea.',
         input: 'Un único entero N (1 ≤ N ≤ 10^9).',
         output: 'Un único entero con el total de bloques necesarios.',
-        sampleIn: '5',
-        sampleOut: '15',
+        samples: [
+          { in: '5', out: '15' },
+          { in: '100', out: '5050' },
+          { in: '100000', out: '5000050000' }
+        ],
         hint: 'Aplicar la identidad de Gauss: N * (N + 1) / 2 utilizando long long para evitar desbordamiento (overflow) antes de dividir.',
         active: true
       },
@@ -548,8 +612,11 @@
         description: 'Un reloj digital de formato 24 horas marca actualmente las H horas en punto (0 ≤ H ≤ 23). Si dentro de X horas exactas sonará una alarma, ¿qué hora marcará el reloj en ese momento?',
         input: 'Dos enteros H y X separados por espacio (0 ≤ H ≤ 23, 1 ≤ X ≤ 10^12).',
         output: 'Un entero entre 0 y 23 indicando la hora exacta en la que sonará la alarma.',
-        sampleIn: '22 5',
-        sampleOut: '3',
+        samples: [
+          { in: '22 5', out: '3' },
+          { in: '14 10', out: '0' },
+          { in: '8 100', out: '12' }
+        ],
         hint: 'Evitar simulaciones hora por hora. La respuesta directa es (H + (X % 24)) % 24 en tiempo O(1).',
         active: true
       },
@@ -557,18 +624,47 @@
         id: 'n1-4',
         level: 1,
         code: 'N1-D',
-        title: 'El Triángulo Válido',
-        topic: 'Desigualdad triangular',
-        description: 'Te dan tres varillas de madera con longitudes enteras A, B y C. Determina si es posible formar un triángulo de área estrictamente positiva con ellas sin doblarlas ni cortarlas.',
-        input: 'Tres enteros A, B y C separados por espacios (1 ≤ A, B, C ≤ 10^9).',
-        output: 'Imprime SI en caso de poder formar el triángulo, o NO en caso contrario.',
-        sampleIn: '3 4 5',
-        sampleOut: 'SI',
-        hint: 'Verificar que la suma de dos lados cualesquiera siempre supere estrictamente al tercero: (A + B > C) && (A + C > B) && (B + C > A).',
+        title: 'Suma de Dígitos',
+        topic: 'Extracción de dígitos / Bucles',
+        description: 'Dado un número entero no negativo N, calcula la suma de todos sus dígitos.\n\nPor ejemplo, para el número 123 la suma es 1 + 2 + 3 = 6.',
+        input: 'Un único entero N (0 ≤ N ≤ 10^18).',
+        output: 'Un único entero indicando la suma total de los dígitos de N.',
+        samples: [
+          { in: '123', out: '6' },
+          { in: '9045', out: '18' },
+          { in: '9999999999', out: '90' }
+        ],
+        hint: 'Usar long long y un ciclo while (N > 0) acumulando (N % 10) y dividiendo N /= 10, o leer el número como cadena y sumar (c - \'0\').',
+        active: true
+      },
+      {
+        id: 'n1-5',
+        level: 1,
+        code: 'N1-E',
+        title: 'Tabla de Multiplicar (1 al 15)',
+        topic: 'Ciclos (for) y formato de salida',
+        description: 'Dado un número entero positivo N, muestra su tabla de multiplicar desde el 1 hasta el 15 inclusive.\n\nCada multiplicación debe imprimirse en una línea nueva siguiendo estrictamente el formato sin espacios: NxI=R (por ejemplo, para N=5: 5x1=5, 5x2=10, ..., 5x15=75).',
+        input: 'Un único entero N (1 ≤ N ≤ 10^6).',
+        output: '15 líneas con el formato Nx1=R, Nx2=R, ..., hasta Nx15=R (con \'x\' minúscula y sin espacios).',
+        samples: [
+          {
+            in: '5',
+            out: '5x1=5\n5x2=10\n5x3=15\n5x4=20\n5x5=25\n5x6=30\n5x7=35\n5x8=40\n5x9=45\n5x10=50\n5x11=55\n5x12=60\n5x13=65\n5x14=70\n5x15=75'
+          },
+          {
+            in: '2',
+            out: '2x1=2\n2x2=4\n2x3=6\n2x4=8\n2x5=10\n2x6=12\n2x7=14\n2x8=16\n2x9=18\n2x10=20\n2x11=22\n2x12=24\n2x13=26\n2x14=28\n2x15=30'
+          },
+          {
+            in: '12',
+            out: '12x1=12\n12x2=24\n12x3=36\n12x4=48\n12x5=60\n12x6=72\n12x7=84\n12x8=96\n12x9=108\n12x10=120\n12x11=132\n12x12=144\n12x13=156\n12x14=168\n12x15=180'
+          }
+        ],
+        hint: 'Recorrer con un bucle for (int i = 1; i <= 15; i++) e imprimir N << "x" << i << "=" << (long long)N * i << "\\n".',
         active: true
       },
 
-      // NIVEL II
+      // ===================== NIVEL II =====================
       {
         id: 'n2-1',
         level: 2,
@@ -578,8 +674,11 @@
         description: 'Dado un número entero positivo N, invierte el orden de sus dígitos (eliminando ceros a la izquierda en el resultado invertido) e indica si el número original es igual al número invertido (es decir, si es capicúa / palíndromo).',
         input: 'Un entero positivo N (1 ≤ N ≤ 10^12).',
         output: 'En la primera línea el número invertido sin ceros iniciales. En la segunda línea la palabra CAPICUA o NORMAL.',
-        sampleIn: '12321',
-        sampleOut: '12321\nCAPICUA',
+        samples: [
+          { in: '12321', out: '12321\nCAPICUA' },
+          { in: '1200', out: '21\nNORMAL' },
+          { in: '4567', out: '7654\nNORMAL' }
+        ],
         hint: 'Extraer el último dígito con (N % 10), acumular con rev = rev * 10 + digito, y dividir N /= 10 en un ciclo while(N > 0).',
         active: true
       },
@@ -592,8 +691,11 @@
         description: 'Se registra la temperatura de una ciudad durante N días consecutivos en un vector. Encuentra cuál fue la temperatura máxima registrada y en qué día ocurrió por primera vez (indexado desde 1).',
         input: 'Un entero N (1 ≤ N ≤ 10^5), seguido de N enteros T_i (-10^9 ≤ T_i ≤ 10^9).',
         output: 'Dos enteros separados por un espacio: la temperatura máxima y el número de día (1-indexed).',
-        sampleIn: '5\n12 25 19 25 10',
-        sampleOut: '25 2',
+        samples: [
+          { in: '5\n12 25 19 25 10', out: '25 2' },
+          { in: '4\n-10 -3 -7 -3', out: '-3 2' },
+          { in: '6\n5 8 12 4 30 15', out: '30 5' }
+        ],
         hint: 'Inicializar el máximo con el primer elemento del vector (o -INF) y actualizar solo con desigualdad estricta (T[i] > max_val) para conservar la primera aparición.',
         active: true
       },
@@ -606,8 +708,11 @@
         description: 'Dada una cadena de texto compuesta únicamente por letras minúsculas sin espacios, comprímela contando cuántas veces seguidas aparece cada letra consecutiva. Por ejemplo, "aaabbc" se convierte en "a3b2c1".',
         input: 'Una cadena S no vacía de letras minúsculas (1 ≤ |S| ≤ 10^5).',
         output: 'Una única línea con la cadena comprimida.',
-        sampleIn: 'aaabbc',
-        sampleOut: 'a3b2c1',
+        samples: [
+          { in: 'aaabbc', out: 'a3b2c1' },
+          { in: 'zzzzz', out: 'z5' },
+          { in: 'abbaaa', out: 'a1b2a3' }
+        ],
         hint: 'Recorrer la cadena llevando un contador de caracteres iguales adyacentes (S[i] == S[i-1]). Al cambiar de carácter, imprimir letra y frecuencia.',
         active: true
       },
@@ -620,13 +725,33 @@
         description: 'Dado un vector de N elementos enteros y un número K, desplaza todos los elementos del vector K posiciones hacia la derecha de manera circular (los elementos que salen por el final entran por el principio).',
         input: 'Dos enteros N y K (1 ≤ N ≤ 10^5, 0 ≤ K ≤ 10^9), seguidos en la siguiente línea por los N enteros del vector.',
         output: 'Los N elementos del vector tras aplicar la rotación, separados por un espacio.',
-        sampleIn: '5 2\n10 20 30 40 50',
-        sampleOut: '40 50 10 20 30',
+        samples: [
+          { in: '5 2\n10 20 30 40 50', out: '40 50 10 20 30' },
+          { in: '4 6\n1 2 3 4', out: '3 4 1 2' },
+          { in: '3 0\n7 8 9', out: '7 8 9' }
+        ],
         hint: 'Reducir primero K %= N. El nuevo elemento en la posición i proviene de (i - K + N) % N, o usando std::rotate.',
         active: true
       },
+      {
+        id: 'n2-5',
+        level: 2,
+        code: 'N2-E',
+        title: '¿Se puede armar BOSCOSOFT?',
+        topic: 'Conteo de frecuencias en cadenas',
+        description: 'Dada una cadena de texto S formada por letras mayúsculas sin espacios, verifica si con las letras disponibles en S es posible armar la palabra exacta "BOSCOSOFT" (sin importar el orden en que aparezcan en S, usando cada carácter como máximo una vez).',
+        input: 'Una cadena S no vacía compuesta por letras mayúsculas (1 ≤ |S| ≤ 10^5).',
+        output: 'Imprime SI en caso de poder armar la palabra "BOSCOSOFT", o NO en caso contrario.',
+        samples: [
+          { in: 'TFOSOCSOB', out: 'SI' },
+          { in: 'BOSCOSSFT', out: 'NO' },
+          { in: 'XXBBOOOSSCFFTTAA', out: 'SI' }
+        ],
+        hint: 'Contar frecuencias de cada letra en freq[26] y comprobar: freq[\'B\']>=1, freq[\'O\']>=3, freq[\'S\']>=2, freq[\'C\']>=1, freq[\'F\']>=1 y freq[\'T\']>=1.',
+        active: true
+      },
 
-      // NIVEL III
+      // ===================== NIVEL III =====================
       {
         id: 'n3-1',
         level: 3,
@@ -636,8 +761,11 @@
         description: 'Tienes un arreglo de N enteros indexado desde 1 y debes procesar Q operaciones de dos tipos:\n• "1 k u": Actualizar el valor en la posición k al nuevo valor u.\n• "2 a b": Calcular la suma de los elementos en el rango inclusivo [a, b].',
         input: 'Dos enteros N y Q (1 ≤ N, Q ≤ 2·10^5). En la segunda línea los N valores iniciales (1 ≤ x_i ≤ 10^9). Luego siguen Q líneas con las consultas.',
         output: 'Para cada operación de tipo 2, imprime la suma del rango en una nueva línea.',
-        sampleIn: '5 3\n3 2 4 5 1\n2 1 3\n1 2 6\n2 1 3',
-        sampleOut: '9\n13',
+        samples: [
+          { in: '5 3\n3 2 4 5 1\n2 1 3\n1 2 6\n2 1 3', out: '9\n13' },
+          { in: '4 4\n10 20 30 40\n2 1 4\n1 4 5\n2 3 4\n2 2 2', out: '100\n35\n20' },
+          { in: '3 3\n1 1 1\n1 1 100\n1 3 200\n2 1 3', out: '301' }
+        ],
         hint: 'Implementación directa de un Segment Tree clásico con Point Update y Range Sum Query en O(log N) por consulta.',
         active: true
       },
@@ -650,8 +778,11 @@
         description: 'Se te da un grafo dirigido y ponderado con N ciudades (numeradas de 1 a N) y M carreteras unidireccionales con costos no negativos. Encuentra el costo mínimo para viajar desde la ciudad 1 hasta cada una de las ciudades 1, 2, ..., N.',
         input: 'Dos enteros N y M (1 ≤ N ≤ 10^5, 1 ≤ M ≤ 2·10^5), seguidos de M líneas con tres enteros u, v, w (1 ≤ w ≤ 10^9) indicando una arista de u a v con peso w.',
         output: 'N enteros separados por espacio con la distancia mínima desde 1 hasta cada nodo (imprime -1 si es inalcanzable).',
-        sampleIn: '3 3\n1 2 6\n1 3 2\n3 2 3',
-        sampleOut: '0 5 2',
+        samples: [
+          { in: '3 3\n1 2 6\n1 3 2\n3 2 3', out: '0 5 2' },
+          { in: '4 3\n1 2 4\n2 3 5\n1 3 12', out: '0 4 9 -1' },
+          { in: '4 5\n1 2 1\n2 3 2\n3 4 3\n1 4 10\n2 4 4', out: '0 1 3 5' }
+        ],
         hint: 'Implementar el algoritmo de Dijkstra con std::priority_queue (min-heap) y vector de distancias inicializado en INF (long long).',
         active: true
       },
@@ -664,8 +795,11 @@
         description: 'Hay N computadoras inicialmente desconectadas entre sí. Se realizarán Q eventos en línea de dos tipos:\n• "1 u v": Conectar las computadoras u y v con un cable bidireccional.\n• "2 u v": Preguntar si existe un camino (directo o indirecto) entre u y v.',
         input: 'Dos enteros N y Q (1 ≤ N, Q ≤ 2·10^5), seguidos de Q líneas describiendo cada operación.',
         output: 'Para cada consulta de tipo 2, imprime SI en caso de estar conectadas, o NO en caso contrario.',
-        sampleIn: '4 4\n1 1 2\n2 1 3\n1 2 3\n2 1 3',
-        sampleOut: 'NO\nSI',
+        samples: [
+          { in: '4 4\n1 1 2\n2 1 3\n1 2 3\n2 1 3', out: 'NO\nSI' },
+          { in: '5 5\n1 1 2\n1 3 4\n2 2 4\n1 2 3\n2 1 4', out: 'NO\nSI' },
+          { in: '3 3\n2 1 1\n1 2 3\n2 1 3', out: 'SI\nNO' }
+        ],
         hint: 'Estructura Disjoint Set Union (DSU / Union-Find) directa con compresión de caminos (path compression) y unión por rango/tamaño.',
         active: true
       },
@@ -678,15 +812,35 @@
         description: 'Dadas dos cadenas de texto A y B formadas por letras mayúsculas, encuentra la longitud de la subsecuencia común más larga que aparece en ambas cadenas (los caracteres no necesitan ser contiguos, pero sí mantener su orden relativo).',
         input: 'Dos cadenas A y B en líneas separadas (1 ≤ |A|, |B| ≤ 3000).',
         output: 'Un único entero con la longitud máxima de la subsecuencia común.',
-        sampleIn: 'ABCBDAB\nBDCABA',
-        sampleOut: '4',
+        samples: [
+          { in: 'ABCBDAB\nBDCABA', out: '4' },
+          { in: 'BOSCOSOFT\nBCOFT', out: '5' },
+          { in: 'ABCD\nEFGH', out: '0' }
+        ],
         hint: 'Tabla DP clásica dp[i][j]: si A[i-1] == B[j-1] entonces dp[i-1][j-1] + 1, sino max(dp[i-1][j], dp[i][j-1]).',
+        active: true
+      },
+      {
+        id: 'n3-5',
+        level: 3,
+        code: 'N3-E',
+        title: 'Red de Equipos: Grupos y Equipo Más Grande (DSU)',
+        topic: 'Variante Union-Find (Conteo y Tamaño)',
+        description: 'En un torneo de programación hay N estudiantes inicialmente separados en N equipos individuales de tamaño 1. Se realizarán M fusiones sucesivas: en cada operación se unen el equipo del estudiante u y el equipo del estudiante v (si ya pertenecían al mismo equipo, no ocurre ningún cambio).\n\nDespués de cada fusión, indica cuántos equipos distintos quedan y cuál es el tamaño del equipo más grande.',
+        input: 'Dos enteros N y M (1 ≤ N ≤ 10^5, 1 ≤ M ≤ 2·10^5), seguidos de M líneas con dos enteros u y v (1 ≤ u, v ≤ N).',
+        output: 'M líneas; cada una con dos enteros separados por espacio: cantidad de equipos distintos y tamaño del equipo más grande tras esa operación.',
+        samples: [
+          { in: '5 3\n1 2\n1 3\n4 5', out: '4 2\n3 3\n2 3' },
+          { in: '4 4\n1 2\n3 4\n1 2\n2 3', out: '3 2\n2 2\n2 2\n1 4' },
+          { in: '3 2\n1 1\n2 3', out: '3 1\n2 2' }
+        ],
+        hint: 'Mantener variables components = N, max_size = 1 y arreglo sz[i] = 1 en el DSU. Al unir raíces distintas, actualizar sz[ra] += sz[rb], components--, y max_size = max(max_size, sz[ra]).',
         active: true
       }
     ];
 
     const LEVEL_METADATA = {
-      1: { badge: 'NIVEL I • FUNDAMENTOS O(1)', name: 'Nivel I' },
+      1: { badge: 'NIVEL I • FUNDAMENTOS Y BUCLES', name: 'Nivel I' },
       2: { badge: 'NIVEL II • VECTORES Y CADENAS', name: 'Nivel II' },
       3: { badge: 'NIVEL III • ALGORITMOS CLÁSICOS', name: 'Nivel III' }
     };
@@ -696,44 +850,68 @@
      **************************************************************/
     let problems = [];
     let currentLevel = 1;
-    let selectedProblemId = 'n1-1';
+    let selectedProblemId = null; // Starts null so NO problem is preselected
+    let wheelSlices = [];         // Snapshot of slices currently rendered on the wheel
     let isSpinning = false;
-    let currentRotation = 0; // radians
+    let currentRotation = 0;      // radians
     let soundEnabled = true;
     let sessionHistory = [];
+    let isProjectorMode = false;
 
     function loadProblemsFromStorage() {
       try {
-        const saved = localStorage.getItem('boscosoft_cp_problems_v1');
+        const saved = localStorage.getItem(STORAGE_KEY);
         if (saved) {
-          problems = JSON.parse(saved);
-        } else {
-          problems = JSON.parse(JSON.stringify(DEFAULT_PROBLEMS));
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            problems = parsed;
+            return;
+          }
         }
-      } catch (e) {
-        problems = JSON.parse(JSON.stringify(DEFAULT_PROBLEMS));
-      }
+      } catch (e) {}
+      problems = JSON.parse(JSON.stringify(DEFAULT_PROBLEMS));
     }
 
     function saveProblemsToStorage() {
       try {
-        localStorage.setItem('boscosoft_cp_problems_v1', JSON.stringify(problems));
-      } catch (e) {
-        // Fallback if storage is restricted
-      }
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(problems));
+      } catch (e) {}
     }
 
     /**************************************************************
-     * 3. WEB AUDIO SYNTHESIZER (MINIMALIST TICKS & CHIME)
+     * 3. THEME MANAGEMENT (DARK BY DEFAULT + LIGHT TOGGLE)
+     **************************************************************/
+    function isDarkMode() {
+      return document.documentElement.classList.contains('dark');
+    }
+
+    function updateThemeUI() {
+      const dark = isDarkMode();
+      document.getElementById('sunIcon').classList.toggle('hidden', !dark);
+      document.getElementById('moonIcon').classList.toggle('hidden', dark);
+      document.getElementById('themeToggleLabel').textContent = dark ? 'Tema Claro' : 'Tema Oscuro';
+      drawRouletteWheel();
+    }
+
+    function toggleTheme() {
+      const nextDark = !isDarkMode();
+      document.documentElement.classList.toggle('dark', nextDark);
+      try {
+        localStorage.setItem('boscosoft_theme', nextDark ? 'dark' : 'light');
+      } catch (e) {}
+      updateThemeUI();
+      showToast(nextDark ? 'Tema Oscuro activado' : 'Tema Claro activado');
+    }
+
+    /**************************************************************
+     * 4. WEB AUDIO SYNTHESIZER (TICKS & WIN CHIME)
      **************************************************************/
     let audioCtx = null;
 
     function initAudio() {
       if (!audioCtx) {
         const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        if (AudioContextClass) {
-          audioCtx = new AudioContextClass();
-        }
+        if (AudioContextClass) audioCtx = new AudioContextClass();
       }
       if (audioCtx && audioCtx.state === 'suspended') {
         audioCtx.resume();
@@ -748,8 +926,8 @@
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
         osc.type = 'triangle';
-        osc.frequency.setValueAtTime(620, audioCtx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(180, audioCtx.currentTime + 0.025);
+        osc.frequency.setValueAtTime(640, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(190, audioCtx.currentTime + 0.025);
 
         gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
         gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.025);
@@ -766,7 +944,7 @@
       try {
         initAudio();
         if (!audioCtx) return;
-        const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+        const notes = [523.25, 659.25, 783.99, 1046.5];
         notes.forEach((freq, idx) => {
           const osc = audioCtx.createOscillator();
           const gain = audioCtx.createGain();
@@ -786,17 +964,25 @@
     }
 
     /**************************************************************
-     * 4. MINIMALIST CANVAS ROULETTE RENDERER & SPIN PHYSICS
+     * 5. CANVAS ROULETTE RENDERER (5-SECTOR DARK/LIGHT PALETTES)
      **************************************************************/
     const wheelCanvas = document.getElementById('wheelCanvas');
     const ctx = wheelCanvas.getContext('2d');
 
-    // Minimalist Palette aligned with BoscoSoft Identity
-    const SECTOR_PALETTE = [
-      { bg: '#060E5B', text: '#FFFFFF', sub: '#FACC15' }, // Bosco Navy
-      { bg: '#F1F5F9', text: '#060E5B', sub: '#475569' }, // Crisp Slate
-      { bg: '#152285', text: '#FFFFFF', sub: '#FACC15' }, // Royal Bosco Blue
-      { bg: '#FEF9C3', text: '#060E5B', sub: '#854D0E' }  // Soft Yellow Accent
+    const DARK_SECTOR_PALETTE = [
+      { bg: '#060E5B', text: '#FFFFFF', sub: '#FACC15' },
+      { bg: '#1E293B', text: '#F8FAFC', sub: '#FACC15' },
+      { bg: '#152285', text: '#FFFFFF', sub: '#FDE047' },
+      { bg: '#0F172A', text: '#E2E8F0', sub: '#38BDF8' },
+      { bg: '#1E3A8A', text: '#FFFFFF', sub: '#FACC15' }
+    ];
+
+    const LIGHT_SECTOR_PALETTE = [
+      { bg: '#060E5B', text: '#FFFFFF', sub: '#FACC15' },
+      { bg: '#F1F5F9', text: '#060E5B', sub: '#475569' },
+      { bg: '#152285', text: '#FFFFFF', sub: '#FACC15' },
+      { bg: '#FEF9C3', text: '#060E5B', sub: '#854D0E' },
+      { bg: '#E2E8F0', text: '#0F172A', sub: '#152285' }
     ];
 
     function getLevelProblems(level) {
@@ -804,39 +990,48 @@
     }
 
     function getActiveLevelProblems(level) {
-      const all = getLevelProblems(level);
-      const active = all.filter(p => p.active);
-      return active.length > 0 ? active : all;
+      return getLevelProblems(level).filter(p => p.active);
+    }
+
+    function syncWheelSlicesToActive() {
+      const active = getActiveLevelProblems(currentLevel);
+      wheelSlices = active.length > 0 ? [...active] : [...getLevelProblems(currentLevel)];
     }
 
     function drawRouletteWheel() {
-      const activeSlices = getActiveLevelProblems(currentLevel);
-      const numSlices = activeSlices.length;
+      if (!wheelSlices || wheelSlices.length === 0) {
+        syncWheelSlicesToActive();
+      }
+      const slices = wheelSlices;
+      const numSlices = slices.length;
+      if (numSlices === 0) return;
+
+      const dark = isDarkMode();
+      const palette = dark ? DARK_SECTOR_PALETTE : LIGHT_SECTOR_PALETTE;
       const w = wheelCanvas.width;
       const h = wheelCanvas.height;
       const cx = w / 2;
       const cy = h / 2;
-      const radius = w / 2 - 16;
+      const radius = w / 2 - 18;
 
       ctx.clearRect(0, 0, w, h);
 
-      // Outer subtle border ring
+      // Outer subtle ring
       ctx.save();
       ctx.beginPath();
-      ctx.arc(cx, cy, radius + 8, 0, Math.PI * 2);
-      ctx.fillStyle = '#E2E8F0';
+      ctx.arc(cx, cy, radius + 10, 0, Math.PI * 2);
+      ctx.fillStyle = dark ? '#1E293B' : '#E2E8F0';
       ctx.fill();
       ctx.restore();
 
       const arcSize = (Math.PI * 2) / numSlices;
 
-      activeSlices.forEach((prob, index) => {
-        // -Math.PI / 2 puts angle 0 at the top pointer
+      slices.forEach((prob, index) => {
         const startAngle = currentRotation + index * arcSize - Math.PI / 2;
         const endAngle = startAngle + arcSize;
-        const style = SECTOR_PALETTE[index % SECTOR_PALETTE.length];
+        const style = palette[index % palette.length];
 
-        // Sector slice
+        // Sector
         ctx.save();
         ctx.beginPath();
         ctx.moveTo(cx, cy);
@@ -845,66 +1040,81 @@
         ctx.fillStyle = style.bg;
         ctx.fill();
         ctx.lineWidth = 3;
-        ctx.strokeStyle = '#FFFFFF';
+        ctx.strokeStyle = dark ? '#070B19' : '#FFFFFF';
         ctx.stroke();
         ctx.restore();
 
-        // Sector Label
+        // Text inside sector
         ctx.save();
         ctx.translate(cx, cy);
         ctx.rotate(startAngle + arcSize / 2);
         ctx.textAlign = 'right';
 
-        // Code tag (e.g. N1-A)
         ctx.fillStyle = style.sub;
         ctx.font = '700 20px "JetBrains Mono", monospace';
         ctx.fillText(prob.code, radius - 34, -8);
 
-        // Shortened title
         ctx.fillStyle = style.text;
-        ctx.font = '600 22px "Inter", sans-serif';
-        const cleanTitle = prob.title.length > 18 ? prob.title.slice(0, 17) + '…' : prob.title;
+        ctx.font = '600 21px "Inter", sans-serif';
+        const cleanTitle = prob.title.length > 17 ? prob.title.slice(0, 16) + '…' : prob.title;
         ctx.fillText(cleanTitle, radius - 34, 20);
         ctx.restore();
       });
 
-      // Outer Navy Accent Ring
+      // Outer Accent Ring
       ctx.save();
       ctx.beginPath();
       ctx.arc(cx, cy, radius, 0, Math.PI * 2);
       ctx.lineWidth = 6;
-      ctx.strokeStyle = '#060E5B';
+      ctx.strokeStyle = dark ? '#FACC15' : '#060E5B';
       ctx.stroke();
       ctx.restore();
+    }
+
+    /**************************************************************
+     * 6. SPIN PHYSICS & STRICT SINGLE-PROBLEM REVEAL
+     **************************************************************/
+    function showRightPanelState(state) {
+      // state: 'waiting' | 'spinning' | 'problem'
+      document.getElementById('waitingStateCard').classList.toggle('hidden', state !== 'waiting');
+      document.getElementById('spinningStateCard').classList.toggle('hidden', state !== 'spinning');
+      document.getElementById('problemStatementCard').classList.toggle('hidden', state !== 'problem');
     }
 
     function spinRoulette() {
       if (isSpinning) return;
 
-      let activeSlices = getActiveLevelProblems(currentLevel);
-      if (activeSlices.length === 0) return;
+      // Refresh wheel slices right BEFORE starting the spin (retires previously drawn problems cleanly)
+      let activePool = getActiveLevelProblems(currentLevel);
+      if (activePool.length === 0) {
+        // All problems in this level were already drawn -> auto-reset pool
+        getLevelProblems(currentLevel).forEach(p => { p.active = true; });
+        saveProblemsToStorage();
+        activePool = getActiveLevelProblems(currentLevel);
+        showToast(`¡Nivel ${currentLevel} completado! Bolsa reiniciada automáticamente.`);
+      }
+      if (activePool.length === 0) return;
+
+      wheelSlices = [...activePool];
+      drawRouletteWheel();
 
       isSpinning = true;
+      selectedProblemId = null;
+      showRightPanelState('spinning');
+
       const spinBtn = document.getElementById('spinButton');
       const spinBtnLabel = document.getElementById('spinBtnLabel');
       spinBtn.classList.remove('spin-btn-pulse');
       spinBtn.disabled = true;
       spinBtnLabel.textContent = 'Sorteando...';
 
-      const numSlices = activeSlices.length;
+      const numSlices = wheelSlices.length;
       const arcSize = (Math.PI * 2) / numSlices;
-
-      // Pick a random winner index with cryptographic or standard randomness
       const winnerIndex = Math.floor(Math.random() * numSlices);
-      const chosenProblem = activeSlices[winnerIndex];
+      const chosenProblem = wheelSlices[winnerIndex];
 
-      // Calculate target angle so that the center of `winnerIndex` lands at angle 0 (top pointer)
-      // Since startAngle = currentRotation + index * arcSize - PI/2,
-      // the slice center is at currentRotation + (index + 0.5) * arcSize - PI/2.
-      // For it to align with -PI/2 (top), we want:
-      // targetRotation + (winnerIndex + 0.5) * arcSize ≡ 0 (mod 2*PI)
+      // Align center of winnerIndex with top pointer (-PI/2)
       const desiredMod = (Math.PI * 2 - ((winnerIndex + 0.5) * arcSize) % (Math.PI * 2)) % (Math.PI * 2);
-      // Add slight natural jitter inside the sector (within 40% of sector width)
       const jitter = (Math.random() - 0.5) * arcSize * 0.35;
       const currentMod = ((currentRotation % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
       let deltaRotation = desiredMod - currentMod + jitter;
@@ -914,20 +1124,18 @@
       const totalDelta = extraSpins + deltaRotation;
 
       const startRotation = currentRotation;
-      const duration = 3400; // ms
+      const duration = 3300;
       const startTime = performance.now();
       let lastTickIndex = -1;
 
       function animateFrame(now) {
         const elapsed = now - startTime;
         const progress = Math.min(elapsed / duration, 1);
-        // Quartic ease-out curve for realistic friction
         const eased = 1 - Math.pow(1 - progress, 4);
 
         currentRotation = startRotation + totalDelta * eased;
         drawRouletteWheel();
 
-        // Trigger tick sound when passing sector boundaries
         const normalizedAngle = ((Math.PI * 2 - (currentRotation % (Math.PI * 2))) + Math.PI * 2) % (Math.PI * 2);
         const currentSliceTick = Math.floor(normalizedAngle / arcSize);
         if (currentSliceTick !== lastTickIndex && progress < 0.98) {
@@ -938,34 +1146,22 @@
         if (progress < 1) {
           requestAnimationFrame(animateFrame);
         } else {
-          // Spin finished
+          // Spin finished: keep wheel frozen on winning slice!
           isSpinning = false;
           spinBtn.disabled = false;
           spinBtn.classList.add('spin-btn-pulse');
           spinBtnLabel.textContent = 'Sortear Ejercicio';
 
           playWinSound();
-          selectProblem(chosenProblem.id, true);
 
-          // Handle "Descartar ya sorteados" option
-          const noRepeat = document.getElementById('noRepeatCheckbox').checked;
-          if (noRepeat) {
-            const remainingActive = getLevelProblems(currentLevel).filter(p => p.active);
-            if (remainingActive.length > 1) {
-              chosenProblem.active = false;
-              saveProblemsToStorage();
-              // Redraw after a brief pause so student sees the winning sector first
-              setTimeout(() => {
-                renderLevelUI();
-              }, 700);
-            } else {
-              // Automatically reset pool when the last one was drawn
-              showToast('¡Nivel completado! Reiniciando bolsa del nivel.');
-              setTimeout(() => {
-                resetCurrentLevelPool(false);
-              }, 900);
-            }
+          // Mark as drawn in storage if "Descartar ya sorteados" is enabled,
+          // WITHOUT redrawing wheelSlices so the pointer stays locked on the winner.
+          if (document.getElementById('noRepeatCheckbox').checked) {
+            chosenProblem.active = false;
+            saveProblemsToStorage();
           }
+
+          revealProblem(chosenProblem.id, true);
         }
       }
 
@@ -973,91 +1169,96 @@
     }
 
     /**************************************************************
-     * 5. UI RENDERING & INTERACTION
+     * 7. UI RENDERING (LEVEL TABS, TEACHER PANEL, STATEMENT & SAMPLES)
      **************************************************************/
-    function renderLevelUI() {
-      // Update Tabs
+    function renderLevelUI(shouldSyncWheel = false) {
+      // Update Level Tabs
       document.querySelectorAll('.level-tab').forEach(btn => {
         const lvl = Number(btn.getAttribute('data-level'));
         const dot = btn.querySelector('span:first-child');
         if (lvl === currentLevel) {
-          btn.className = 'level-tab flex-1 sm:flex-initial px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-2 bg-bosco-navy text-white shadow-sm';
-          dot.className = 'w-2 h-2 rounded-full bg-bosco-yellow';
+          btn.className = 'level-tab flex-1 md:flex-initial px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-2 bg-bosco-navy text-white dark:bg-bosco-yellow dark:text-bosco-navyDark shadow-sm';
+          dot.className = 'w-2 h-2 rounded-full bg-bosco-yellow dark:bg-bosco-navy';
         } else {
-          btn.className = 'level-tab flex-1 sm:flex-initial px-4 py-2 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 transition-all flex items-center justify-center gap-2';
-          dot.className = 'w-2 h-2 rounded-full bg-slate-300';
+          btn.className = 'level-tab flex-1 md:flex-initial px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all flex items-center justify-center gap-2';
+          dot.className = 'w-2 h-2 rounded-full bg-slate-300 dark:bg-slate-700';
         }
       });
 
-      // Update Level Badge & Counter
       const lvlProblems = getLevelProblems(currentLevel);
       const activeCount = lvlProblems.filter(p => p.active).length;
       document.getElementById('levelBadgeText').textContent = LEVEL_METADATA[currentLevel].badge;
-      document.getElementById('poolCounterText').textContent = `${activeCount} / ${lvlProblems.length} en ruleta`;
+      document.getElementById('poolCounterText').textContent = `${activeCount} / ${lvlProblems.length} disponibles`;
 
-      // Render Problem List under Roulette
-      const listContainer = document.getElementById('problemListContainer');
+      // Render Teacher Panel List
+      const listContainer = document.getElementById('teacherPanelContent');
       listContainer.innerHTML = '';
 
       lvlProblems.forEach(prob => {
         const isSelected = prob.id === selectedProblemId;
         const row = document.createElement('div');
-        row.className = `group flex items-center justify-between p-2.5 rounded-xl border transition-all cursor-pointer ${
+        row.className = `flex items-center justify-between p-2.5 rounded-xl border transition-all cursor-pointer ${
           isSelected
-            ? 'bg-slate-50 border-bosco-navy/40 shadow-2xs'
-            : 'bg-white border-slate-200/70 hover:border-slate-300'
+            ? 'bg-slate-50 dark:bg-slate-800/80 border-bosco-navy/40 dark:border-bosco-yellow/50'
+            : 'bg-white dark:bg-slate-950/60 border-slate-200/70 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
         } ${!prob.active ? 'opacity-55' : ''}`;
 
         row.innerHTML = `
           <div class="flex items-center gap-2.5 min-w-0 flex-1" data-select-id="${prob.id}">
             <span class="px-2 py-0.5 text-[11px] font-mono font-bold rounded ${
-              isSelected ? 'bg-bosco-navy text-bosco-yellow' : 'bg-slate-100 text-slate-600'
-            }">
-              ${prob.code}
-            </span>
+              isSelected
+                ? 'bg-bosco-navy text-bosco-yellow dark:bg-bosco-yellow dark:text-bosco-navyDark'
+                : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+            }">${prob.code}</span>
             <div class="truncate">
-              <p class="text-xs sm:text-sm font-medium text-slate-800 truncate">${prob.title}</p>
-              <p class="text-[11px] text-slate-400 truncate">${prob.topic}</p>
+              <p class="text-xs font-medium text-slate-800 dark:text-slate-200 truncate">${escapeHtml(prob.title)}</p>
+              <p class="text-[11px] text-slate-400 dark:text-slate-500 truncate">${escapeHtml(prob.topic)}</p>
             </div>
           </div>
-          <button type="button" data-toggle-id="${prob.id}" title="${prob.active ? 'En ruleta (clic para descartar)' : 'Descartado (clic para incluir)'}" class="ml-2 px-2 py-1 rounded-md text-[10px] font-mono font-semibold border transition-colors ${
+          <button type="button" data-toggle-id="${prob.id}" class="ml-2 px-2 py-1 rounded-md text-[10px] font-mono font-semibold border transition-colors ${
             prob.active
-              ? 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
-              : 'border-slate-200 bg-slate-100 text-slate-400 hover:bg-slate-200'
+              ? 'border-emerald-200 dark:border-emerald-800/60 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400'
+              : 'border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400'
           }">
             ${prob.active ? 'ACTIVO' : 'SORTEADO'}
           </button>
         `;
 
-        // Click on main area selects problem to read
         row.querySelector(`[data-select-id="${prob.id}"]`).addEventListener('click', () => {
-          selectProblem(prob.id, false);
+          revealProblem(prob.id, false);
         });
 
-        // Click on status badge toggles inclusion in wheel
         row.querySelector(`[data-toggle-id="${prob.id}"]`).addEventListener('click', (e) => {
           e.stopPropagation();
           prob.active = !prob.active;
           saveProblemsToStorage();
-          renderLevelUI();
+          renderLevelUI(true);
         });
 
         listContainer.appendChild(row);
       });
 
-      drawRouletteWheel();
+      if (shouldSyncWheel) {
+        syncWheelSlicesToActive();
+        drawRouletteWheel();
+      }
     }
 
-    function selectProblem(problemId, addToHistory = false) {
+    function revealProblem(problemId, addToHistory = false) {
       const prob = problems.find(p => p.id === problemId);
       if (!prob) return;
 
       selectedProblemId = prob.id;
+      showRightPanelState('problem');
 
-      // Animate Statement Card refresh
+      // Reset teacher hint visibility on new problem
+      document.getElementById('teacherHintBox').classList.add('hidden');
+      document.getElementById('toggleHintLabel').textContent = 'Mostrar nota didáctica para el docente';
+
+      // Trigger smooth entrance animation
       const contentArea = document.getElementById('problemContentArea');
       contentArea.classList.remove('fade-enter');
-      void contentArea.offsetWidth; // trigger reflow
+      void contentArea.offsetWidth;
       contentArea.classList.add('fade-enter');
 
       document.getElementById('cardCodeBadge').textContent = prob.code;
@@ -1066,29 +1267,65 @@
       document.getElementById('probDescription').textContent = prob.description;
       document.getElementById('probInput').textContent = prob.input;
       document.getElementById('probOutput').textContent = prob.output;
-      document.getElementById('probSampleIn').textContent = prob.sampleIn;
-      document.getElementById('probSampleOut').textContent = prob.sampleOut;
       document.getElementById('probHintText').textContent = prob.hint || 'Sin notas adicionales.';
+
+      // Render all sample test cases
+      const samples = Array.isArray(prob.samples) && prob.samples.length > 0 ? prob.samples : [];
+      document.getElementById('sampleCountBadge').textContent = `${samples.length} ${samples.length === 1 ? 'caso' : 'casos'}`;
+
+      const samplesContainer = document.getElementById('samplesContainer');
+      samplesContainer.innerHTML = '';
+
+      samples.forEach((sample, idx) => {
+        const block = document.createElement('div');
+        block.className = 'grid grid-cols-1 sm:grid-cols-2 gap-3';
+
+        block.innerHTML = `
+          <div class="rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden bg-slate-900 dark:bg-slate-950 text-slate-100">
+            <div class="px-3.5 py-2 bg-slate-800/90 dark:bg-slate-900 border-b border-slate-700/80 dark:border-slate-800 flex items-center justify-between">
+              <span class="text-[11px] font-mono text-slate-300">Caso ${idx + 1} • entrada.in</span>
+              <button type="button" data-copy-in="${idx}" class="text-[11px] font-mono text-bosco-yellow hover:underline">Copiar</button>
+            </div>
+            <pre class="p-3.5 font-mono text-xs sm:text-sm leading-relaxed overflow-x-auto max-h-56">${escapeHtml(sample.in)}</pre>
+          </div>
+          <div class="rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden bg-slate-900 dark:bg-slate-950 text-slate-100">
+            <div class="px-3.5 py-2 bg-slate-800/90 dark:bg-slate-900 border-b border-slate-700/80 dark:border-slate-800 flex items-center justify-between">
+              <span class="text-[11px] font-mono text-slate-300">Caso ${idx + 1} • salida.out</span>
+              <button type="button" data-copy-out="${idx}" class="text-[11px] font-mono text-bosco-yellow hover:underline">Copiar</button>
+            </div>
+            <pre class="p-3.5 font-mono text-xs sm:text-sm leading-relaxed overflow-x-auto max-h-56">${escapeHtml(sample.out)}</pre>
+          </div>
+        `;
+
+        block.querySelector(`[data-copy-in="${idx}"]`).addEventListener('click', () => {
+          copyTextToClipboard(sample.in, `Entrada del Caso ${idx + 1} copiada`);
+        });
+        block.querySelector(`[data-copy-out="${idx}"]`).addEventListener('click', () => {
+          copyTextToClipboard(sample.out, `Salida del Caso ${idx + 1} copiada`);
+        });
+
+        samplesContainer.appendChild(block);
+      });
 
       if (addToHistory) {
         sessionHistory.unshift({
           id: prob.id,
           code: prob.code,
           title: prob.title,
-          level: prob.level,
-          time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+          level: prob.level
         });
         if (sessionHistory.length > 8) sessionHistory.pop();
         renderSessionHistory();
       }
 
-      renderLevelUI();
+      // Update badges/counters without resetting wheelSlices
+      renderLevelUI(false);
     }
 
     function renderSessionHistory() {
       const container = document.getElementById('historyBadgesContainer');
       if (sessionHistory.length === 0) {
-        container.innerHTML = '<span>Aún no se ha sorteado ningún ejercicio en esta sesión.</span>';
+        container.innerHTML = '<span>Sin sorteos en esta sesión.</span>';
         return;
       }
 
@@ -1096,28 +1333,37 @@
       sessionHistory.forEach(item => {
         const badge = document.createElement('button');
         badge.type = 'button';
-        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-bosco-navy hover:text-white text-slate-700 text-xs font-medium transition-colors';
-        badge.innerHTML = `<span class="font-mono font-bold text-[10px] text-bosco-navy bg-bosco-yellow px-1.5 py-0.2 rounded">${item.code}</span><span>${item.title}</span>`;
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-bosco-navy hover:text-white dark:hover:bg-bosco-yellow dark:hover:text-bosco-navyDark text-slate-700 dark:text-slate-200 text-xs font-medium transition-colors';
+        badge.innerHTML = `<span class="font-mono font-bold text-[10px] text-bosco-navy bg-bosco-yellow px-1.5 rounded">${item.code}</span><span class="truncate max-w-[140px]">${escapeHtml(item.title)}</span>`;
         badge.addEventListener('click', () => {
+          if (isSpinning) return;
           currentLevel = Number(item.level);
-          selectProblem(item.id, false);
+          renderLevelUI(true);
+          revealProblem(item.id, false);
         });
         container.appendChild(badge);
       });
     }
 
     function resetCurrentLevelPool(notify = true) {
-      getLevelProblems(currentLevel).forEach(p => {
-        p.active = true;
-      });
+      getLevelProblems(currentLevel).forEach(p => { p.active = true; });
       saveProblemsToStorage();
-      renderLevelUI();
+      renderLevelUI(true);
       if (notify) showToast(`Bolsa del Nivel ${currentLevel} reiniciada`);
     }
 
     /**************************************************************
-     * 6. CLIPBOARD, TOAST & CUSTOM LOGO UPLOAD
+     * 8. UTILITIES: ESCAPE HTML, CLIPBOARD, TOAST, CUSTOM LOGO
      **************************************************************/
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
     function copyTextToClipboard(text, message) {
       const textarea = document.createElement('textarea');
       textarea.value = text;
@@ -1144,15 +1390,15 @@
       toastTimeout = setTimeout(() => {
         toast.classList.remove('opacity-100', 'translate-y-0');
         toast.classList.add('opacity-0', 'translate-y-2');
-      }, 2400);
+      }, 2500);
     }
 
-    // Optional local Boscosoft.jpg image upload handler
-    document.getElementById('logoUploadInput').addEventListener('change', function(e) {
+    // Custom Logo Upload
+    document.getElementById('logoUploadInput').addEventListener('change', function (e) {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = function(evt) {
+      reader.onload = function (evt) {
         const img = document.getElementById('customLogoImg');
         const vec = document.getElementById('vectorLogoContainer');
         img.src = evt.target.result;
@@ -1164,103 +1410,45 @@
     });
 
     /**************************************************************
-     * 7. EVENT LISTENERS
-     **************************************************************/
-    // Level Tabs
-    document.querySelectorAll('.level-tab').forEach(btn => {
-      btn.addEventListener('click', () => {
-        if (isSpinning) return;
-        currentLevel = Number(btn.getAttribute('data-level'));
-        const firstProb = getLevelProblems(currentLevel)[0];
-        if (firstProb) {
-          selectProblem(firstProb.id, false);
-        } else {
-          renderLevelUI();
-        }
-      });
-    });
-
-    // Spin triggers
-    document.getElementById('spinButton').addEventListener('click', spinRoulette);
-    document.getElementById('centerSpinTrigger').addEventListener('click', spinRoulette);
-
-    // Spacebar shortcut for spinning
-    window.addEventListener('keydown', (e) => {
-      const modalOpen = !document.getElementById('problemModal').classList.contains('hidden');
-      if (e.code === 'Space' && !modalOpen && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
-        e.preventDefault();
-        spinRoulette();
-      }
-    });
-
-    // Reset level pool
-    document.getElementById('resetPoolBtn').addEventListener('click', () => resetCurrentLevelPool(true));
-
-    // Sound Toggle
-    document.getElementById('soundToggleBtn').addEventListener('click', () => {
-      soundEnabled = !soundEnabled;
-      document.getElementById('soundOnIcon').classList.toggle('hidden', !soundEnabled);
-      document.getElementById('soundOffIcon').classList.toggle('hidden', soundEnabled);
-      showToast(soundEnabled ? 'Sonido activado' : 'Sonido silenciado');
-    });
-
-    // Teacher Hint Toggle
-    document.getElementById('toggleHintBtn').addEventListener('click', () => {
-      const box = document.getElementById('teacherHintBox');
-      const label = document.getElementById('toggleHintLabel');
-      const isHidden = box.classList.contains('hidden');
-      box.classList.toggle('hidden', !isHidden);
-      label.textContent = isHidden
-        ? 'Ocultar nota didáctica para el docente'
-        : 'Mostrar nota didáctica para el docente';
-    });
-
-    // Copy buttons
-    document.getElementById('copyStatementBtn').addEventListener('click', () => {
-      const prob = problems.find(p => p.id === selectedProblemId);
-      if (!prob) return;
-      const formatted = `${prob.code} - ${prob.title} (${prob.topic})\n\n` +
-        `DESCRIPCIÓN:\n${prob.description}\n\n` +
-        `ENTRADA:\n${prob.input}\n\n` +
-        `SALIDA:\n${prob.output}\n\n` +
-        `EJEMPLO ENTRADA:\n${prob.sampleIn}\n\n` +
-        `EJEMPLO SALIDA:\n${prob.sampleOut}`;
-      copyTextToClipboard(formatted, 'Enunciado completo copiado');
-    });
-
-    document.getElementById('copyInputBtn').addEventListener('click', () => {
-      const prob = problems.find(p => p.id === selectedProblemId);
-      if (prob) copyTextToClipboard(prob.sampleIn, 'Entrada de ejemplo copiada');
-    });
-
-    document.getElementById('copyOutputBtn').addEventListener('click', () => {
-      const prob = problems.find(p => p.id === selectedProblemId);
-      if (prob) copyTextToClipboard(prob.sampleOut, 'Salida de ejemplo copiada');
-    });
-
-    // Projector Mode (expands statement card for classroom projection)
-    let isProjectorMode = false;
-    document.getElementById('projectorBtn').addEventListener('click', () => {
-      isProjectorMode = !isProjectorMode;
-      const rouletteCol = document.getElementById('rouletteColumn');
-      const statementCol = document.getElementById('statementColumn');
-      if (isProjectorMode) {
-        rouletteCol.classList.add('hidden');
-        statementCol.classList.remove('lg:col-span-7');
-        statementCol.classList.add('lg:col-span-12');
-        showToast('Modo Proyección activado');
-      } else {
-        rouletteCol.classList.remove('hidden');
-        statementCol.classList.remove('lg:col-span-12');
-        statementCol.classList.add('lg:col-span-7');
-        drawRouletteWheel();
-      }
-    });
-
-    /**************************************************************
-     * 8. ADD / EDIT PROBLEM MODAL LOGIC
+     * 9. MODAL LOGIC (DYNAMIC TEST CASES + RESTORE 15 DEFAULTS)
      **************************************************************/
     const problemModal = document.getElementById('problemModal');
+    const modalSamplesList = document.getElementById('modalSamplesList');
+
+    function createSampleRow(sampleIn = '', sampleOut = '') {
+      const row = document.createElement('div');
+      row.className = 'sample-row p-3 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 space-y-2';
+      row.innerHTML = `
+        <div class="flex items-center justify-between">
+          <span class="sample-row-label text-[11px] font-mono font-semibold text-bosco-navy dark:text-bosco-yellow">Caso</span>
+          <button type="button" class="remove-sample-btn text-[11px] text-rose-500 hover:underline">Eliminar</button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <textarea rows="2" required placeholder="Entrada..." class="sample-in-input w-full font-mono text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 px-2.5 py-1.5 focus:outline-none focus:border-bosco-navy dark:focus:border-bosco-yellow"></textarea>
+          <textarea rows="2" required placeholder="Salida..." class="sample-out-input w-full font-mono text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 px-2.5 py-1.5 focus:outline-none focus:border-bosco-navy dark:focus:border-bosco-yellow"></textarea>
+        </div>
+      `;
+      row.querySelector('.sample-in-input').value = sampleIn;
+      row.querySelector('.sample-out-input').value = sampleOut;
+
+      row.querySelector('.remove-sample-btn').addEventListener('click', () => {
+        if (modalSamplesList.querySelectorAll('.sample-row').length > 1) {
+          row.remove();
+          refreshSampleRowLabels();
+        }
+      });
+
+      modalSamplesList.appendChild(row);
+      refreshSampleRowLabels();
+    }
+
+    function refreshSampleRowLabels() {
+      const rows = modalSamplesList.querySelectorAll('.sample-row');
+      rows.forEach((r, idx) => {
+        r.querySelector('.sample-row-label').textContent = `Caso de Prueba ${idx + 1}`;
+        r.querySelector('.remove-sample-btn').classList.toggle('hidden', rows.length <= 1);
+      });
+    }
 
     function openModalForNew() {
       document.getElementById('modalTitle').textContent = 'Agregar Nuevo Ejercicio';
@@ -1271,9 +1459,11 @@
       document.getElementById('formDescription').value = '';
       document.getElementById('formInput').value = '';
       document.getElementById('formOutput').value = '';
-      document.getElementById('formSampleIn').value = '';
-      document.getElementById('formSampleOut').value = '';
       document.getElementById('formHint').value = '';
+      modalSamplesList.innerHTML = '';
+      createSampleRow('', '');
+      createSampleRow('', '');
+      createSampleRow('', '');
       problemModal.classList.remove('hidden');
     }
 
@@ -1288,9 +1478,10 @@
       document.getElementById('formDescription').value = prob.description;
       document.getElementById('formInput').value = prob.input;
       document.getElementById('formOutput').value = prob.output;
-      document.getElementById('formSampleIn').value = prob.sampleIn;
-      document.getElementById('formSampleOut').value = prob.sampleOut;
       document.getElementById('formHint').value = prob.hint || '';
+      modalSamplesList.innerHTML = '';
+      const samples = Array.isArray(prob.samples) && prob.samples.length > 0 ? prob.samples : [{ in: '', out: '' }];
+      samples.forEach(s => createSampleRow(s.in, s.out));
       problemModal.classList.remove('hidden');
     }
 
@@ -1298,6 +1489,7 @@
       problemModal.classList.add('hidden');
     }
 
+    document.getElementById('addSampleRowBtn').addEventListener('click', () => createSampleRow('', ''));
     document.getElementById('openManageModalBtn').addEventListener('click', openModalForNew);
     document.getElementById('editCurrentProblemBtn').addEventListener('click', openModalForEdit);
     document.getElementById('closeModalBtn').addEventListener('click', closeModal);
@@ -1312,12 +1504,17 @@
       const description = document.getElementById('formDescription').value.trim();
       const input = document.getElementById('formInput').value.trim();
       const output = document.getElementById('formOutput').value.trim();
-      const sampleIn = document.getElementById('formSampleIn').value;
-      const sampleOut = document.getElementById('formSampleOut').value;
       const hint = document.getElementById('formHint').value.trim();
 
+      const samples = [];
+      modalSamplesList.querySelectorAll('.sample-row').forEach(row => {
+        samples.push({
+          in: row.querySelector('.sample-in-input').value,
+          out: row.querySelector('.sample-out-input').value
+        });
+      });
+
       if (id) {
-        // Update existing
         const existing = problems.find(p => p.id === id);
         if (existing) {
           existing.level = lvl;
@@ -1326,16 +1523,15 @@
           existing.description = description;
           existing.input = input;
           existing.output = output;
-          existing.sampleIn = sampleIn;
-          existing.sampleOut = sampleOut;
+          existing.samples = samples;
           existing.hint = hint;
         }
         currentLevel = lvl;
         saveProblemsToStorage();
-        selectProblem(id, false);
+        renderLevelUI(true);
+        revealProblem(id, false);
         showToast('Ejercicio actualizado');
       } else {
-        // Create new
         const countInLevel = getLevelProblems(lvl).length;
         const letter = String.fromCharCode(65 + countInLevel);
         const newProb = {
@@ -1347,15 +1543,15 @@
           description,
           input,
           output,
-          sampleIn,
-          sampleOut,
+          samples,
           hint,
           active: true
         };
         problems.push(newProb);
         currentLevel = lvl;
         saveProblemsToStorage();
-        selectProblem(newProb.id, false);
+        renderLevelUI(true);
+        revealProblem(newProb.id, false);
         showToast('Nuevo ejercicio añadido al Nivel ' + lvl);
       }
       closeModal();
@@ -1365,15 +1561,118 @@
       problems = JSON.parse(JSON.stringify(DEFAULT_PROBLEMS));
       saveProblemsToStorage();
       currentLevel = 1;
-      selectProblem('n1-1', false);
+      selectedProblemId = null;
+      sessionHistory = [];
+      renderSessionHistory();
+      showRightPanelState('waiting');
+      renderLevelUI(true);
       closeModal();
-      showToast('Se restauraron los 12 ejercicios originales');
+      showToast('Se restauraron los 15 ejercicios originales');
     });
 
-    // Initialize Application on Load
+    /**************************************************************
+     * 10. EVENT LISTENERS & INITIALIZATION
+     **************************************************************/
+    document.getElementById('themeToggleBtn').addEventListener('click', toggleTheme);
+
+    // Level Tabs: switching level resets right panel to waiting state
+    document.querySelectorAll('.level-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (isSpinning) return;
+        currentLevel = Number(btn.getAttribute('data-level'));
+        selectedProblemId = null;
+        showRightPanelState('waiting');
+        renderLevelUI(true);
+      });
+    });
+
+    // Spin triggers
+    document.getElementById('spinButton').addEventListener('click', spinRoulette);
+    document.getElementById('centerSpinTrigger').addEventListener('click', spinRoulette);
+    document.getElementById('waitingSpinBtn').addEventListener('click', spinRoulette);
+
+    // Spacebar shortcut
+    window.addEventListener('keydown', (e) => {
+      const modalOpen = !problemModal.classList.contains('hidden');
+      const tag = document.activeElement ? document.activeElement.tagName : '';
+      if (e.code === 'Space' && !modalOpen && tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT') {
+        e.preventDefault();
+        spinRoulette();
+      }
+    });
+
+    // Collapsible Teacher Panel
+    document.getElementById('toggleTeacherPanelBtn').addEventListener('click', () => {
+      const content = document.getElementById('teacherPanelContent');
+      const chevron = document.getElementById('teacherPanelChevron');
+      const hidden = content.classList.toggle('hidden');
+      chevron.classList.toggle('rotate-180', !hidden);
+    });
+
+    // Reset level pool
+    document.getElementById('resetPoolBtn').addEventListener('click', () => resetCurrentLevelPool(true));
+
+    // Sound toggle
+    document.getElementById('soundToggleBtn').addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      document.getElementById('soundOnIcon').classList.toggle('hidden', !soundEnabled);
+      document.getElementById('soundOffIcon').classList.toggle('hidden', soundEnabled);
+      showToast(soundEnabled ? 'Sonido activado' : 'Sonido silenciado');
+    });
+
+    // Teacher Hint toggle
+    document.getElementById('toggleHintBtn').addEventListener('click', () => {
+      const box = document.getElementById('teacherHintBox');
+      const label = document.getElementById('toggleHintLabel');
+      const isHidden = box.classList.contains('hidden');
+      box.classList.toggle('hidden', !isHidden);
+      label.textContent = isHidden
+        ? 'Ocultar nota didáctica para el docente'
+        : 'Mostrar nota didáctica para el docente';
+    });
+
+    // Copy full statement including all test cases
+    document.getElementById('copyStatementBtn').addEventListener('click', () => {
+      const prob = problems.find(p => p.id === selectedProblemId);
+      if (!prob) return;
+      const samplesText = (prob.samples || [])
+        .map((s, i) => `EJEMPLO ${i + 1} - ENTRADA:\n${s.in}\n\nEJEMPLO ${i + 1} - SALIDA:\n${s.out}`)
+        .join('\n\n---\n\n');
+      const formatted = `${prob.code} - ${prob.title} (${prob.topic})\n\n` +
+        `DESCRIPCIÓN:\n${prob.description}\n\n` +
+        `ENTRADA:\n${prob.input}\n\n` +
+        `SALIDA:\n${prob.output}\n\n` +
+        samplesText;
+      copyTextToClipboard(formatted, 'Enunciado completo copiado');
+    });
+
+    // Projector Mode
+    document.getElementById('projectorBtn').addEventListener('click', () => {
+      isProjectorMode = !isProjectorMode;
+      const rouletteCol = document.getElementById('rouletteColumn');
+      const statementCol = document.getElementById('statementColumn');
+      const label = document.getElementById('projectorBtnLabel');
+      if (isProjectorMode) {
+        rouletteCol.classList.add('hidden');
+        statementCol.classList.remove('lg:col-span-7');
+        statementCol.classList.add('lg:col-span-12');
+        label.textContent = 'Salir Proyección';
+        showToast('Modo Proyección activado');
+      } else {
+        rouletteCol.classList.remove('hidden');
+        statementCol.classList.remove('lg:col-span-12');
+        statementCol.classList.add('lg:col-span-7');
+        label.textContent = 'Proyectar';
+        drawRouletteWheel();
+      }
+    });
+
+    // Initialize on load
     window.addEventListener('DOMContentLoaded', () => {
       loadProblemsFromStorage();
-      selectProblem('n1-1', false);
+      showRightPanelState('waiting');
+      renderLevelUI(true);
+      updateThemeUI();
     });
   </script>
 </body>
